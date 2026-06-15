@@ -1,0 +1,2729 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>个人工作台 [PV环境]</title>
+<script src="auth-check.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f0f2f5;color:#333;display:flex;min-height:100vh}
+
+/* ===== sidebar ===== */
+.sidebar{width:220px;background:linear-gradient(180deg,#1a1a2e,#16213e);color:#fff;padding:0;flex-shrink:0;display:flex;flex-direction:column}
+.sb-hd{padding:20px 15px;border-bottom:1px solid rgba(255,255,255,.1)}
+.sb-hd h1{font-size:16px;font-weight:600}
+.sb-hd p{font-size:11px;color:rgba(255,255,255,.5);margin-top:4px}
+.nav{padding:12px 15px;cursor:pointer;font-size:13px;display:flex;align-items:center;gap:10px;transition:all .2s;border-left:3px solid transparent}
+.nav:hover{background:rgba(255,255,255,.08)}
+.nav.on{background:rgba(102,126,234,.3);border-left-color:#667eea}
+.nav.sub{padding:8px 15px;font-size:12px;color:rgba(255,255,255,.6)}
+.nav.sub:hover{background:rgba(255,255,255,.05)}
+.nav.sub.on{background:rgba(102,126,234,.2);border-left-color:rgba(102,126,234,.5)}
+.sb-ft{margin-top:auto;padding:15px;border-top:1px solid rgba(255,255,255,.1);font-size:10px;color:rgba(255,255,255,.3)}
+
+/* ===== main ===== */
+.main{flex:1;overflow-y:auto;display:flex;flex-direction:column}
+.topbar{background:#fff;padding:14px 24px;box-shadow:0 1px 3px rgba(0,0,0,.08);display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
+.topbar h2{font-size:16px;font-weight:600}
+.topbar .meta{font-size:12px;color:#999}
+.content{padding:20px 24px;flex:1}
+
+/* ===== tabs ===== */
+.tab{display:none}.tab.on{display:block}
+.jtab{display:none}.jtab.on{display:block}
+
+/* ===== placeholder cards ===== */
+.ph-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin-top:16px}
+.ph-card{background:#fff;border-radius:12px;padding:24px;box-shadow:0 1px 3px rgba(0,0,0,.06);transition:box-shadow .2s}
+.ph-card:hover{box-shadow:0 4px 12px rgba(0,0,0,.1)}
+.ph-icon{font-size:32px;margin-bottom:12px}
+.ph-title{font-size:15px;font-weight:600;margin-bottom:6px}
+.ph-desc{font-size:12px;color:#888;line-height:1.6;margin-bottom:12px}
+.ph-tag{display:inline-block;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:600}
+.ph-tag.building{background:#fff3e0;color:#e65100}
+.ph-tag.ready{background:#e8f5e9;color:#2e7d32}
+.ph-tag.soon{background:#e3f2fd;color:#1565c0}
+.ph-links{margin-top:12px;display:flex;flex-direction:column;gap:6px}
+.ph-link{display:flex;align-items:center;gap:6px;padding:8px 12px;background:#f8f9fa;border-radius:6px;font-size:12px;color:#667eea;text-decoration:none;transition:background .15s}
+.ph-link:hover{background:#e8eaf6;text-decoration:none}
+.section-hd{margin-bottom:16px}
+.section-hd h3{font-size:18px;font-weight:600;margin-bottom:4px}
+.section-hd p{font-size:13px;color:#888}
+
+/* ===== filter bar ===== */
+.filter{background:#fff;padding:12px 16px;border-radius:8px;margin-bottom:16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.filter label{font-size:12px;color:#666}
+.filter select,.filter input{padding:5px 10px;border:1px solid #e0e0e0;border-radius:6px;font-size:12px;outline:none}
+.filter select:focus,.filter input:focus{border-color:#667eea}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{padding:4px 12px;background:#e8eaf6;border-radius:16px;font-size:12px;cursor:pointer;transition:all .2s;user-select:none}
+.chip:hover{background:#c5cae9}
+.chip.sel{background:#667eea;color:#fff}
+
+/* ===== stats ===== */
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:16px}
+.stat{background:#fff;padding:14px;border-radius:8px;text-align:center;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.stat .n{font-size:24px;font-weight:700}
+.stat .l{font-size:11px;color:#999;margin-top:2px}
+
+/* ===== cards ===== */
+.card{background:#fff;border-radius:8px;margin-bottom:10px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.card-hd{padding:14px 16px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-size:13px;transition:background .15s}
+.card-hd:hover{background:#fafafa}
+.card-hd .left{display:flex;align-items:center;gap:10px}
+.badge{background:#667eea;color:#fff;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600}
+.pri{padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600}
+.pri-高{background:#ffebee;color:#c62828}
+.pri-中{background:#fff3e0;color:#e65100}
+.pri-低{background:#e8f5e9;color:#2e7d32}
+.card-bd{display:none;padding:0 16px 16px}
+.card-bd.show{display:block}
+.info{background:#f8f9fa;padding:10px 12px;border-radius:6px;margin-bottom:10px;font-size:12px;line-height:1.6}
+.info.green{background:#e8f5e9;border-left:3px solid #4caf50}
+.info.orange{background:#fff3e0;border-left:3px solid #ff9800}
+.info .lb{font-weight:600;color:#667eea;margin-bottom:4px;font-size:11px}
+.info.green .lb{color:#2e7d32}
+.info.orange .lb{color:#e65100}
+.ref{padding:8px;background:#fff;border-radius:4px;margin-top:6px;border:1px solid #ffe0b2;font-size:11px}
+.ref a{color:#e65100;font-weight:600;text-decoration:none}
+.ref .sol{color:#2e7d32;background:#e8f5e9;padding:2px 6px;border-radius:3px;display:inline-block;margin-top:4px;font-size:11px}
+
+/* ===== table ===== */
+table{width:100%;border-collapse:collapse;font-size:12px;margin-top:10px}
+th{background:#f5f5f5;padding:8px 10px;text-align:left;font-weight:600;color:#666;font-size:11px;border-bottom:2px solid #eee}
+td{padding:8px 10px;border-bottom:1px solid #f0f0f0}
+tr:hover td{background:#f8f9fa}
+a{color:#667eea;text-decoration:none}
+a:hover{text-decoration:underline}
+.p{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600}
+.p-Blocker{background:#ffebee;color:#c62828}
+.p-Critical{background:#fff3e0;color:#e65100}
+.p-Major{background:#fff8e1;color:#f57f17}
+.p-Minor{background:#e8f5e9;color:#2e7d32}
+.s{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600}
+.s-OPEN{background:#ffebee;color:#c62828}
+.s-InProgress{background:#fff3e0;color:#e65100}
+.s-Verify{background:#e8f5e9;color:#2e7d32}
+.at{display:inline-block;padding:2px 8px;background:#ede7f6;color:#4527a0;border-radius:10px;font-size:11px}
+.ct{display:inline-block;padding:2px 8px;background:#e3f2fd;color:#1565c0;border-radius:10px;font-size:11px}
+.btn{background:#667eea;color:#fff;border:none;padding:4px 10px;border-radius:4px;font-size:11px;cursor:pointer;transition:background .15s}
+.btn:hover{background:#5a6fd6}
+
+/* ===== month ===== */
+.month-sec{margin-bottom:16px}
+.month-hd{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;padding:12px 16px;border-radius:8px 8px 0 0;display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:600}
+.month-bd{background:#fff;border-radius:0 0 8px 8px;padding:16px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.month-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+.month-stat{padding:10px;background:#f8f9fa;border-radius:6px;text-align:center}
+.month-stat .n{font-size:18px;font-weight:700;color:#667eea}
+.month-stat .l{font-size:10px;color:#999}
+
+/* ===== modal ===== */
+.modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.5);z-index:1000;justify-content:center;align-items:center}
+.modal.show{display:flex}
+.modal-box{background:#fff;border-radius:12px;width:90%;max-width:640px;max-height:80vh;overflow-y:auto;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.modal-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;border-bottom:1px solid #eee;padding-bottom:12px}
+.modal-top h3{font-size:15px}
+.modal-x{background:none;border:none;font-size:24px;cursor:pointer;color:#999;padding:0 4px}
+.modal-x:hover{color:#333}
+.sg{margin-bottom:16px}
+.sg h4{font-size:13px;color:#667eea;border-bottom:2px solid #667eea;padding-bottom:6px;margin-bottom:10px}
+.sg-item{padding:10px;background:#f8f9fa;border-radius:6px;margin-bottom:8px;font-size:12px;line-height:1.5}
+.sg-sol{color:#2e7d32;background:#e8f5e9;padding:4px 8px;border-radius:4px;font-size:11px;display:inline-block;margin-top:4px}
+.empty{text-align:center;padding:40px;color:#999;font-size:14px}
+.empty .ic{font-size:40px;margin-bottom:12px}
+</style>
+</head>
+<body>
+<div class="sidebar">
+  <div class="sb-hd">
+    <h1>🚀 个人工作台</h1>
+    <p>摄像机接入团队</p>
+    <div style="margin-top:8px;padding:4px 8px;background:#ff6b6b;color:white;font-size:10px;border-radius:4px;display:inline-block">PV 预发布环境</div>
+  </div>
+  <div class="nav on" onclick="go('qa',this)" id="nav-qa">🤖 智能问答</div>
+  <div class="nav" onclick="go('kb',this)" id="nav-kb">📚 知识库</div>
+  <div class="nav" onclick="go('jira',this)" data-permission="internal">📋 Jira 处理</div>
+<div class="nav sub" onclick="go('jira-cat',this)" style="padding-left:40px;font-size:12px" data-permission="internal">　└ 产品遗留问题</div>
+<div class="nav sub" onclick="go('jira-all',this)" style="padding-left:40px;font-size:12px" data-permission="internal">　└ 全部问题</div>
+<div class="nav sub" onclick="go('jira-mon',this)" style="padding-left:40px;font-size:12px" data-permission="internal">　└ 月度发版</div>
+  <div class="nav" onclick="go('access',this)" data-permission="internal">🔌 接入问题处理</div>
+  <div class="nav" onclick="go('docs',this)" data-permission="internal">📝 产品文档产出</div>
+  <div class="nav" onclick="go('req',this)" data-permission="internal">📊 需求管理</div>
+  <div class="nav" onclick="go('other',this)" data-permission="internal">⚙️ 其他业务</div>
+  <div class="sb-ft">
+    <div id="user-info" style="margin-bottom:8px"></div>
+    数据来源: Jira Filter<br>更新: <span id="upd2">--</span>
+  </div>
+</div>
+<div class="main">
+  <div class="topbar">
+    <h2 id="title">📚 知识库</h2>
+    <div class="meta">
+      <span id="upd">--</span>
+      <span id="admin-link" style="display:none"> | <a href="admin.html" style="color:#667eea">👥 管理后台</a></span>
+      <span> | <a href="#" onclick="logoutUser()" style="color:#999">退出</a></span>
+    </div>
+  </div>
+  <div class="content">
+
+    <!-- ==================== 0. 智能问答 ==================== -->
+    <div class="tab on" id="t-qa">
+      <div class="section-hd">
+        <h3>🤖 智能问答</h3>
+        <p>摄像机标插团队技术助手 · 基于代码仓库和知识库</p>
+      </div>
+
+      <div class="card" style="margin-bottom:16px">
+        <div style="padding:16px">
+          <!-- 搜索框 -->
+          <div style="display:flex;gap:12px;margin-bottom:16px">
+            <input id="qa-input" placeholder="输入你的问题..." style="flex:1;padding:12px 16px;border:2px solid #e0e0e0;border-radius:10px;font-size:14px;outline:none;transition:border-color 0.2s" onkeydown="if(event.key==='Enter')qaAsk()">
+            <button class="btn" onclick="qaAsk()" style="padding:12px 24px;font-size:14px;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%)">提问</button>
+          </div>
+
+          <!-- 示例标签 -->
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px">
+            <span class="example-tag" onclick="qaSetQuestion('直播黑屏怎么排查')">直播黑屏怎么排查</span>
+            <span class="example-tag" onclick="qaSetQuestion('已有的AI功能有哪些')">已有的AI功能有哪些</span>
+            <span class="example-tag" onclick="qaSetQuestion('埋点怎么配置')">埋点怎么配置</span>
+            <span class="example-tag" onclick="qaSetQuestion('spec配置在哪里')">spec配置在哪里</span>
+            <span class="example-tag" onclick="qaSetQuestion('云台控制怎么实现')">云台控制怎么实现</span>
+            <span class="example-tag" onclick="qaSetQuestion('新厂商怎么接入')">新厂商怎么接入</span>
+          </div>
+
+          <!-- 聊天区域 -->
+          <div id="qa-chat" style="background:#f9fafb;border-radius:10px;padding:16px;min-height:400px;max-height:600px;overflow-y:auto">
+            <!-- 欢迎消息 -->
+            <div class="qa-message assistant">
+              <div class="qa-avatar">🤖</div>
+              <div class="qa-content">
+                你好！我是摄像机标插团队的技术助手。<br><br>
+                我可以帮你：<br>
+                • 查找代码实现和关键文件位置<br>
+                • 解答功能相关问题<br>
+                • 提供问题排查方向<br>
+                • 检索知识库文档<br><br>
+                请输入你的问题，或点击上方的示例标签快速提问。
+              </div>
+            </div>
+          </div>
+
+          <div style="text-align:center;padding:12px;font-size:11px;color:#999">
+            💡 基于代码仓库和知识库的实时分析 · 置信度高
+          </div>
+        </div>
+      </div>
+
+      <style>
+        .qa-message { display:flex;gap:10px;margin-bottom:16px; }
+        .qa-message.user { flex-direction:row-reverse; }
+        .qa-avatar { width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0; }
+        .qa-message.user .qa-avatar { background:#667eea;color:white; }
+        .qa-message.assistant .qa-avatar { background:#10b981;color:white; }
+        .qa-content { max-width:80%;padding:12px 16px;border-radius:12px;font-size:13px;line-height:1.7; }
+        .qa-message.user .qa-content { background:#667eea;color:white;border-bottom-right-radius:4px; }
+        .qa-message.assistant .qa-content { background:white;color:#333;border-bottom-left-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,0.1); }
+        .qa-content b { color:#667eea; }
+        .qa-content code { background:#e5e7eb;padding:2px 6px;border-radius:4px;font-size:11px; }
+        .qa-content a { color:#667eea;text-decoration:none; }
+        .qa-content a:hover { text-decoration:underline; }
+        .example-tag { padding:6px 14px;background:#f3f4f6;border-radius:20px;font-size:12px;color:#666;cursor:pointer;transition:all 0.2s; }
+        .example-tag:hover { background:#667eea;color:white; }
+        .qa-typing span { display:inline-block;width:8px;height:8px;background:#999;border-radius:50%;margin:0 2px;animation:qa-typing 1.4s infinite; }
+        .qa-typing span:nth-child(2) { animation-delay:0.2s; }
+        .qa-typing span:nth-child(3) { animation-delay:0.4s; }
+        @keyframes qa-typing { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-8px)} }
+      </style>
+    </div>
+
+    <!-- ==================== 1. 知识库 ==================== -->
+    <div class="tab" id="t-kb">
+      <div class="section-hd">
+        <h3>📚 知识库</h3>
+        <p>Jira 解决方案沉淀、飞书文档索引</p>
+      </div>
+
+      <!-- Jira 解决方案沉淀 -->
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-hd" onclick="this.nextElementSibling.classList.toggle('show')">
+          <div class="left"><span>💡 Jira 解决方案沉淀</span><span class="badge" id="kb-sol-count">-</span></div>
+          <span style="color:#999;font-size:11px">▼</span>
+        </div>
+        <div class="card-bd show">
+          <div class="ph-grid" style="margin:0">
+            <div class="ph-card" style="padding:14px">
+              <div class="ph-title" style="font-size:13px">解决方案沉淀库</div>
+              <div class="ph-desc">技术问题的解决方案，每次收到 Jira 时检索</div>
+              <a class="ph-link" href="knowledge-base/solutions.md" target="_blank">📄 solutions.md</a>
+            </div>
+            <div class="ph-card" style="padding:14px">
+              <div class="ph-title" style="font-size:13px">产品方案决策记录</div>
+              <div class="ph-desc">产品方案的决策过程和结论</div>
+              <a class="ph-link" href="knowledge-base/product-decisions.md" target="_blank">📄 product-decisions.md</a>
+            </div>
+            <div class="ph-card" style="padding:14px">
+              <div class="ph-title" style="font-size:13px">重复 Jira 合并记录</div>
+              <div class="ph-desc">重复问题的合并和关联</div>
+              <a class="ph-link" href="knowledge-base/duplicates.md" target="_blank">📄 duplicates.md</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 飞书文档索引 -->
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-hd" onclick="this.nextElementSibling.classList.toggle('show')">
+          <div class="left"><span>📚 飞书文档索引</span><span class="badge" id="kb-doc-count">-</span></div>
+          <span style="color:#999;font-size:11px">▼</span>
+        </div>
+        <div class="card-bd show">
+          <div id="kb-docs-list" style="font-size:12px">
+            <div style="text-align:center;padding:16px;color:#999">加载中...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 知识库同步（管理员可见） -->
+      <div class="card admin-only">
+        <div class="card-hd" onclick="this.nextElementSibling.classList.toggle('show')">
+          <div class="left"><span>🔄 知识库同步</span><span class="badge" id="kb-sync-badge">0</span></div>
+          <span style="color:#999;font-size:11px">▼</span>
+        </div>
+        <div class="card-bd">
+          <div id="kb-sync-area" style="font-size:12px;color:#666">
+            <div style="text-align:center;padding:16px;color:#999">加载中...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 2. Jira 处理 ==================== -->
+    <div class="tab" id="t-jira" data-permission="internal">
+      <div class="section-hd">
+        <h3>📋 Jira 处理</h3>
+        <p>产品遗留问题分类、全部问题列表、月度发版跟踪</p>
+      </div>
+
+      <!-- Jira - 产品遗留问题分类 -->
+      <div class="jtab" id="j-cat">
+        <div class="stats" id="c-stats"></div>
+        <div id="c-list"></div>
+      </div>
+
+      <!-- Jira - 全部问题 -->
+      <div class="jtab" id="j-all">
+        <div class="filter">
+          <label>类型</label><select id="f-cat" onchange="renderAll()"><option>全部</option></select>
+          <label>优先级</label><select id="f-pri" onchange="renderAll()"><option>全部</option><option>Blocker</option><option>Critical</option><option>Major</option><option>Minor</option></select>
+          <label>状态</label><select id="f-sta" onchange="renderAll()"><option>全部</option><option>OPEN</option><option>In Progress</option><option>Verify</option></select>
+          <label>搜索</label><input id="f-q" placeholder="搜索 Jira 编号或标题..." oninput="renderAll()" style="min-width:200px">
+        </div>
+        <div class="stats">
+          <div class="stat"><div class="n" id="s-tot" style="color:#667eea">0</div><div class="l">总数</div></div>
+          <div class="stat"><div class="n" id="s-open" style="color:#c62828">0</div><div class="l">OPEN</div></div>
+          <div class="stat"><div class="n" id="s-prog" style="color:#e65100">0</div><div class="l">进行中</div></div>
+          <div class="stat"><div class="n" id="s-ver" style="color:#2e7d32">0</div><div class="l">验证</div></div>
+          <div class="stat"><div class="n" id="s-crit" style="color:#e65100">0</div><div class="l">Critical+</div></div>
+        </div>
+        <div class="card"><table>
+          <thead><tr><th>Jira</th><th>标题</th><th>处理人</th><th>优先级</th><th>状态</th><th>类型</th><th>操作</th></tr></thead>
+          <tbody id="a-tbody"></tbody>
+        </table></div>
+      </div>
+
+      <!-- Jira - 月度发版 -->
+      <div class="jtab" id="j-mon">
+        <div class="filter"><label>👥 关注人员:</label><div class="chips" id="m-chips"></div></div>
+        <div class="filter">
+          <label>月份</label><select id="m-mon" onchange="renderMon()"><option>全部</option></select>
+          <label>类型</label><select id="m-cat" onchange="renderMon()"><option>全部</option></select>
+          <label>优先级</label><select id="m-pri" onchange="renderMon()"><option>全部</option><option>Blocker</option><option>Critical</option><option>Major</option><option>Minor</option></select>
+          <label>状态</label><select id="m-sta" onchange="renderMon()"><option>全部</option><option>OPEN</option><option>In Progress</option><option>Verify</option></select>
+          <label>搜索</label><input id="m-q" placeholder="搜索..." oninput="renderMon()" style="min-width:200px">
+        </div>
+        <div id="m-list"></div>
+      </div>
+    </div>
+
+    <!-- ==================== 3. 接入问题处理 ==================== -->
+    <div class="tab" id="t-access" data-permission="internal">
+      <div class="section-hd">
+        <h3>🔌 接入问题处理</h3>
+        <p>设备接入相关问题的处理和跟踪</p>
+      </div>
+      <div class="ph-grid">
+        <div class="ph-card">
+          <div class="ph-icon">📱</div>
+          <div class="ph-title">设备接入问题库</div>
+          <div class="ph-desc">记录和跟踪设备接入过程中遇到的技术问题</div>
+          <span class="ph-tag building">搭建中</span>
+        </div>
+        <div class="ph-card">
+          <div class="ph-icon">🔧</div>
+          <div class="ph-title">接入流程文档</div>
+          <div class="ph-desc">标准化设备接入流程和规范文档</div>
+          <span class="ph-tag building">搭建中</span>
+        </div>
+        <div class="ph-card">
+          <div class="ph-icon">📊</div>
+          <div class="ph-title">接入进度看板</div>
+          <div class="ph-desc">可视化展示各设备的接入进度和状态</div>
+          <span class="ph-tag building">搭建中</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 4. 产品文档产出 ==================== -->
+    <div class="tab" id="t-docs" data-permission="internal">
+      <div class="section-hd">
+        <h3>📝 产品文档产出</h3>
+        <p>PRD 产出、数据分析、设计方案</p>
+      </div>
+      <div class="ph-grid">
+        <div class="ph-card">
+          <div class="ph-icon">📄</div>
+          <div class="ph-title">PRD 产出</div>
+          <div class="ph-desc">产品需求文档的撰写、评审和归档</div>
+          <span class="ph-tag soon">即将上线</span>
+        </div>
+        <div class="ph-card">
+          <div class="ph-icon">📊</div>
+          <div class="ph-title">数据分析</div>
+          <div class="ph-desc">激活活跃、埋点查询、复杂分析</div>
+          <div class="ph-links" style="margin-top:12px">
+            <a class="ph-link" href="https://data.mioffice.cn/whale/?pid=6#/data-bi/dashboard/9295?GFLT=~(48025~(175596~(~'xiaomi.sensor_smoke.yg2)~1454742~11))&theme=default&projectId=6&appId=2882303761517233197" target="_blank">📈 激活活跃基础数据</a>
+            <a class="ph-link" href="https://data.mioffice.cn/whale/?pid=6#/data-analysis/event-analysis?projectId=6&appId=2882303761517233197&ubasSearch=%3FubasId%3D132%26datasetId%3D1978" target="_blank">🔍 已知点位埋点查询</a>
+            <a class="ph-link" href="https://mijiadataflow.mioffice.cn/home" target="_blank">🧭 复杂分析 / 数据探索</a>
+          </div>
+        </div>
+        <a class="ph-card" href="https://sdk-build-demo.jst.xiaomi.net/#gallery" target="_blank" style="text-decoration:none;color:inherit">
+          <div class="ph-icon">📐</div>
+          <div class="ph-title">设计方案</div>
+          <div class="ph-desc">UI/UX 设计方案、组件库与交互规范</div>
+          <span class="ph-tag ready">打开平台</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- ==================== 5. 需求管理 ==================== -->
+    <div class="tab" id="t-req" data-permission="internal">
+      <div class="section-hd">
+        <h3>📊 需求管理</h3>
+        <p>总需求管理、摄像机插件需求跟踪</p>
+      </div>
+      <div class="ph-grid">
+        <a class="ph-card" href="https://project.f.mioffice.cn/" target="_blank" style="text-decoration:none;color:inherit">
+          <div class="ph-icon">📋</div>
+          <div class="ph-title">总需求</div>
+          <div class="ph-desc">项目需求管理平台，查看和跟踪所有需求</div>
+          <span class="ph-tag ready">打开平台</span>
+        </a>
+        <a class="ph-card" href="https://mi.feishu.cn/wiki/Od03wEYcoiA2L6k5OfbcHK2bnBg?302from=wiki&table=tblaSJtQvcGF0fLN&view=vewE5im63s" target="_blank" style="text-decoration:none;color:inherit">
+          <div class="ph-icon">📷</div>
+          <div class="ph-title">摄像机插件</div>
+          <div class="ph-desc">摄像机插件需求管理，飞书多维表格</div>
+          <span class="ph-tag ready">打开飞书</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- ==================== 6. 其他业务 ==================== -->
+    <div class="tab" id="t-other" data-permission="internal">
+      <div class="section-hd">
+        <h3>⚙️ 其他业务</h3>
+        <p>周报自动生成、常用工具</p>
+      </div>
+
+      <!-- 周报 -->
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-hd" style="cursor:default">
+          <div class="left"><span>📅 自动生成周报</span></div>
+          <button class="btn" onclick="renderReport()" style="padding:4px 12px;font-size:11px;background:#e0e0e0;color:#333">🔄 刷新</button>
+        </div>
+        <div style="padding:0 16px 16px">
+          <div id="report-content" style="font-size:12px;line-height:1.8;min-height:60px">
+            <div style="color:#999;padding:20px;text-align:center">加载中...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 操作记录统计 -->
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-hd" onclick="this.nextElementSibling.classList.toggle('show')">
+          <div class="left"><span>📊 本周操作统计</span></div>
+          <span style="color:#999;font-size:11px">▼</span>
+        </div>
+        <div class="card-bd">
+          <div id="act-stats" style="font-size:12px;color:#666">加载中...</div>
+        </div>
+      </div>
+
+      <!-- 其他入口 -->
+      <div class="ph-grid">
+        <div class="ph-card">
+          <div class="ph-icon">🤝</div>
+          <div class="ph-title">跨团队协作</div>
+          <div class="ph-desc">与米家App、固件、云端等团队的协作记录</div>
+          <span class="ph-tag soon">即将上线</span>
+        </div>
+        <div class="ph-card">
+          <div class="ph-icon">🛠️</div>
+          <div class="ph-title">常用工具</div>
+          <div class="ph-desc">日常使用的工具链接和快捷入口</div>
+          <span class="ph-tag soon">即将上线</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Jira 建议弹窗 -->
+<div class="modal" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal-box">
+    <div class="modal-top">
+      <h3 id="modal-t">建议</h3>
+      <button class="modal-x" onclick="closeModal()">&times;</button>
+    </div>
+    <div id="modal-bd"></div>
+  </div>
+</div>
+
+<script>
+/* ===== 工作台导航 ===== */
+const TITLES={
+  qa:'🤖 智能问答',kb:'📚 知识库',jira:'📋 Jira 处理',access:'🔌 接入问题处理',
+  docs:'📝 产品文档产出',req:'📊 需求管理',other:'⚙️ 其他业务',
+  'jira-cat':'📋 产品遗留问题分类','jira-all':'📝 全部问题','jira-mon':'📅 月度发版'
+};
+function go(id,el){
+  document.querySelectorAll('.nav').forEach(n=>n.classList.remove('on'));
+  el.classList.add('on');
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  // 处理 Jira 子页面
+  if(id==='jira'){
+    document.getElementById('t-jira').classList.add('on');
+    document.querySelectorAll('.jtab').forEach(t=>t.classList.remove('on'));
+    document.getElementById('j-cat').classList.add('on');
+    document.querySelector('.nav.sub').classList.add('on');
+    document.getElementById('title').textContent=TITLES['jira-cat'];
+  } else if(id.startsWith('jira-')){
+    document.getElementById('t-jira').classList.add('on');
+    document.querySelectorAll('.jtab').forEach(t=>t.classList.remove('on'));
+    const subId = id.replace('jira-','');
+    document.getElementById('j-'+subId).classList.add('on');
+    document.getElementById('title').textContent=TITLES[id];
+  } else {
+    document.getElementById('t-'+id).classList.add('on');
+    document.getElementById('title').textContent=TITLES[id];
+  }
+}
+
+/* ===== 智能问答功能 ===== */
+function qaSetQuestion(q) {
+  document.getElementById('qa-input').value = q;
+  qaAsk();
+}
+
+function qaAsk() {
+  const input = document.getElementById('qa-input');
+  const question = input.value.trim();
+  if (!question) return;
+
+  // 添加用户消息
+  qaAddMessage(question, 'user');
+  input.value = '';
+
+  // 显示加载状态
+  const loadingId = qaAddLoading();
+
+  // 使用本地回答
+  setTimeout(() => {
+    try {
+      const answer = qaGenerateAnswer(question);
+      qaRemoveLoading(loadingId);
+      qaAddMessage(answer, 'assistant');
+    } catch (error) {
+      console.error('回答生成失败:', error);
+      qaRemoveLoading(loadingId);
+      qaAddMessage('抱歉，回答生成失败，请稍后重试。', 'assistant');
+    }
+  }, 300);
+}
+
+// 构建上下文信息
+function qaAddMessage(content, type) {
+  const container = document.getElementById('qa-chat');
+  const avatar = type === 'user' ? '👤' : '🤖';
+  const id = 'qa-msg-' + Date.now();
+
+  const html = `
+    <div class="qa-message ${type}" id="${id}">
+      <div class="qa-avatar">${avatar}</div>
+      <div class="qa-content">${content}</div>
+    </div>
+  `;
+
+  container.insertAdjacentHTML('beforeend', html);
+  container.scrollTop = container.scrollHeight;
+  return id;
+}
+
+function qaAddLoading() {
+  const container = document.getElementById('qa-chat');
+  const id = 'qa-loading-' + Date.now();
+
+  const html = `
+    <div class="qa-message assistant" id="${id}">
+      <div class="qa-avatar">🤖</div>
+      <div class="qa-content">
+        <div class="qa-typing">
+          <span></span><span></span><span></span>
+        </div>
+      </div>
+    </div>
+  `;
+
+  container.insertAdjacentHTML('beforeend', html);
+  container.scrollTop = container.scrollHeight;
+  return id;
+}
+
+function qaRemoveLoading(id) {
+  const el = document.getElementById(id);
+  if (el) el.remove();
+}
+
+function qaGenerateAnswer(q) {
+  const qLower = q.toLowerCase();
+  const JIRA_BASE = 'https://jira.n.xiaomi.com/browse/';
+
+  // 检测是否是 Jira 编号
+  const jiraKeyMatch = q.match(/([A-Z][A-Z0-9]+-\d+)/i);
+  const isJiraKey = !!jiraKeyMatch;
+  const jiraKey = isJiraKey ? jiraKeyMatch[1].toUpperCase() : '';
+
+  // Jira 项目信息
+  const jiraProjects = {
+    'MICAM': { name: '小米摄像机', commonIssues: 'UI适配、功能bug、性能优化' },
+    'MIECOCM': { name: '米家摄像机插件', commonIssues: '插件兼容性、UI适配、功能需求' },
+    'MIECOMX': { name: '米家摄像机MX', commonIssues: '看家助手、事件检测、推送通知' },
+    'MIIO': { name: '米家IoT平台', commonIssues: '设备接入、协议适配、平台功能' },
+    'MOXIANG': { name: '摩象摄像机', commonIssues: '硬件适配、固件升级、功能开发' },
+    'MIOTITR': { name: 'IoT迭代', commonIssues: '需求迭代、功能优化、bug修复' }
+  };
+
+  // 检测问题类型
+  const isFeatureListQuestion = /有哪些|有什么|列出|清单|列表|都有啥|都有什么/.test(qLower);
+  const isAIFeatureQuestion = /ai功能|人工智能|智能功能|算法功能|ai能力/.test(qLower);
+  const isTrackingQuestion = /埋点|点位|track|expose|统计|上报|数据/.test(qLower);
+  const isTechnicalQuestion = /功能|实现|代码|逻辑|机制|spec|配置|硬编码|model|播放器|云台|看家|推送|存储|围栏|人脸|宠物|通话|夜视|录制|回看|sd卡|黑屏|卡顿|双摄/.test(qLower);
+  const isNonTechnicalQuestion = /接入流程|怎么接入|如何接入|厂商接入|找谁|联系谁|负责人|文档在哪/.test(qLower);
+
+  // 搜索代码和文档
+  const codeResults = qaSearchCode(q);
+  const docResults = qaSearchDocs(q);
+
+  // 搜索相似 Jira 问题
+  const similarJiras = qaSearchSimilarJiras(q, jiraKey);
+
+  // Jira 编号搜索
+  if (isJiraKey) {
+    return qaGenerateJiraAnswer(jiraKey, similarJiras, codeResults, docResults, jiraProjects);
+  }
+
+  // 功能清单类问题（包括埋点清单）
+  if (isFeatureListQuestion || isAIFeatureQuestion || (isTrackingQuestion && isFeatureListQuestion)) {
+    return qaGenerateFeatureListAnswer(q, codeResults, docResults);
+  }
+
+  // 技术问题（包括埋点问题）
+  if (isTechnicalQuestion || isTrackingQuestion) {
+    return qaGenerateTechnicalAnswer(q, codeResults, docResults);
+  }
+
+  // 非技术问题
+  if (isNonTechnicalQuestion) {
+    return qaGenerateProcessAnswer(q, docResults);
+  }
+
+  // 通用回答
+  return qaGenerateGeneralAnswer(q, codeResults, docResults);
+}
+
+// 搜索相似 Jira 问题（优化性能，限制搜索范围，支持关键词泛化）
+function qaSearchSimilarJiras(q, excludeKey) {
+  if (!ALL_ISSUES || !ALL_ISSUES.issues) return [];
+  const qLower = q.toLowerCase();
+
+  // 关键词泛化映射
+  const keywordExpansion = {
+    '隐私': ['隐私', '敏感信息', '敏感弹窗', 'privacy', '法律信息', '授权'],
+    '弹窗': ['弹窗', '弹框', '对话框', 'dialog', 'popup', '提示框'],
+    '日志': ['日志', 'log', '上报', '打点', '埋点', '数据上报'],
+    '人脸': ['人脸', 'face', '人脸识别', '人物身份', 'ReID'],
+    '推送': ['推送', '通知', 'push', '消息', 'notification'],
+    '直播': ['直播', '实时画面', '预览', 'live', '实时视频'],
+    '回看': ['回看', '录像', '回放', 'playback', '时间轴'],
+    '存储': ['存储', 'SD卡', '云存', 'NAS', 'storage'],
+    '设置': ['设置', '配置', 'setting', 'config'],
+    '看家': ['看家', '事件', '报警', '侦测', '看护'],
+    'UI': ['UI', '界面', '显示', '布局', '适配', '样式'],
+    '黑屏': ['黑屏', '无画面', '画面异常', '显示异常'],
+    '卡顿': ['卡顿', '延迟', '不流畅', '卡死', '掉帧'],
+    '闪退': ['闪退', '崩溃', 'crash', '异常退出'],
+    '权限': ['权限', 'permission', '授权', '访问权限'],
+    '固件': ['固件', 'firmware', '升级', 'OTA', '版本'],
+    '网络': ['网络', 'WiFi', '连接', '断网', '超时'],
+    '音频': ['音频', '声音', '对讲', '语音', '麦克风', '扬声器'],
+  };
+
+  // 扩展查询关键词
+  let expandedKeywords = [qLower];
+  Object.entries(keywordExpansion).forEach(([key, synonyms]) => {
+    if (qLower.includes(key)) {
+      expandedKeywords.push(...synonyms);
+    }
+  });
+  expandedKeywords = [...new Set(expandedKeywords)];
+
+  // 限制搜索数量，避免性能问题
+  const issues = ALL_ISSUES.issues.slice(0, 300);
+
+  return issues
+    .filter(issue => issue.key !== excludeKey)
+    .map(issue => {
+      let score = 0;
+      const searchText = (issue.key + ' ' + issue.summary + ' ' + (issue.category || '')).toLowerCase();
+
+      // 扩展关键词匹配
+      expandedKeywords.forEach(w => {
+        if (searchText.includes(w)) score += 5;
+      });
+
+      // 原始关键词高权重匹配
+      qLower.split(/\s+/).forEach(w => {
+        if (w.length >= 2 && searchText.includes(w)) score += 8;
+      });
+
+      // 分类匹配
+      if (issue.category && qLower.includes(issue.category.toLowerCase())) score += 10;
+
+      return { ...issue, score };
+    })
+    .filter(issue => issue.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 5);
+}
+
+// 生成 Jira 问题回答
+function qaGenerateJiraAnswer(jiraKey, similarJiras, code, docs, projects) {
+  const JIRA_BASE = 'https://jira.n.xiaomi.com/browse/';
+  const project = jiraKey.split('-')[0];
+  const projectInfo = projects[project] || { name: '未知项目', commonIssues: '请查看 Jira 详情' };
+
+  // 查找本地数据中的 Jira
+  const localIssue = ALL_ISSUES?.issues?.find(i => i.key === jiraKey);
+
+  let answer = '<b>📋 结论</b>：';
+
+  if (localIssue) {
+    answer += '找到该问题的详细信息。';
+    answer += '<br><br><b>📄 问题信息</b>';
+    answer += '<br>• <b>编号</b>：<a href="' + JIRA_BASE + jiraKey + '" target="_blank" style="color:#4f46e5">' + jiraKey + '</a>';
+    answer += '<br>• <b>标题</b>：' + esc(localIssue.summary);
+    answer += '<br>• <b>状态</b>：<span style="color:' + (localIssue.status === 'OPEN' ? '#dc2626' : localIssue.status === 'In Progress' ? '#2563eb' : '#16a34a') + '">' + esc(localIssue.status) + '</span>';
+    answer += '<br>• <b>负责人</b>：' + esc(localIssue.assignee);
+    answer += '<br>• <b>分类</b>：' + esc(localIssue.category || '未分类');
+  } else {
+    answer += '该问题不在本地数据中，以下为分析和建议。';
+    answer += '<br><br><b>📋 问题分析</b>';
+    answer += '<br>• <b>项目</b>：' + esc(projectInfo.name) + ' (' + project + ')';
+    answer += '<br>• <b>常见问题类型</b>：' + esc(projectInfo.commonIssues);
+  }
+
+  // 相似问题
+  if (similarJiras.length > 0) {
+    answer += '<br><br><b>🔗 相似问题</b>';
+    similarJiras.slice(0, 4).forEach(r => {
+      answer += '<br>• <a href="' + JIRA_BASE + r.key + '" target="_blank" style="color:#4f46e5">' + r.key + '</a> ' + esc(r.summary).substring(0, 40) + ' [' + esc(r.status) + ']';
+    });
+  }
+
+  // 技术问题给代码建议
+  if (code.length > 0) {
+    answer += '<br><br><b>💻 代码改进建议（高置信度）</b>';
+    code.slice(0, 2).forEach(r => {
+      answer += '<br>• 参考 <a href="' + esc(r.url) + '" target="_blank" style="color:#4f46e5">' + esc(r.name) + '</a>：' + esc(r.summary).substring(0, 60);
+    });
+  }
+
+  // 文档引用
+  if (docs.length > 0) {
+    answer += '<br><br><b>📖 参考文档</b>';
+    docs.slice(0, 2).forEach(r => {
+      answer += '<br>• <a href="' + esc(r.url) + '" target="_blank" style="color:#4f46e5">' + esc(r.title) + '</a>';
+    });
+  }
+
+  // 判断是否需要竞品分析建议（代码和知识库无法完全解决时）
+  const isProblemWithoutSolution = !localIssue && code.length === 0;
+  const isDesignDecision = /方案|选型|设计|决策|对比|选择/.test(qLower);
+  const needsCompetitorAnalysis = isProblemWithoutSolution || isDesignDecision;
+
+  // 快捷操作
+  answer += '<br><br><b>🔗 快捷操作</b>';
+  answer += '<br>• <a href="' + JIRA_BASE + jiraKey + '" target="_blank" style="color:#4f46e5">查看 Jira 详情</a>';
+
+  // 追问：是否需要竞品分析
+  if (needsCompetitorAnalysis) {
+    const qLowerFull = (localIssue?.summary || '').toLowerCase() + ' ' + (projectInfo.commonIssues || '').toLowerCase();
+    let competitorCategory = 'default';
+    if (/看家|事件|报警|侦测/.test(qLowerFull)) competitorCategory = '看家助手/事件类';
+    else if (/推送|通知|消息/.test(qLowerFull)) competitorCategory = '推送消息类';
+    else if (/直播|视频|播放|黑屏/.test(qLowerFull)) competitorCategory = '直播/视频类';
+    else if (/存储|回看|sd卡|云存/.test(qLowerFull)) competitorCategory = '存储/回看类';
+    else if (/人脸|识别|ReID/.test(qLowerFull)) competitorCategory = '人脸识别/管理';
+    else if (/云台|PTZ|转动|巡航/.test(qLowerFull)) competitorCategory = '云台/PTZ类';
+
+    answer += '<br><br><div style="background:#f0f4ff;border-radius:8px;padding:12px;border-left:3px solid #667eea">';
+    answer += '<div style="font-size:12px;color:#4f46e5;margin-bottom:6px">💡 需要进一步参考竞品方案吗？</div>';
+    answer += '<div style="font-size:11px;color:#666;margin-bottom:8px">该问题暂无现成解决方案，可参考竞品（萤石、Ring、Google Nest、海康）的类似功能实现获取决策建议。</div>';
+    answer += '<a href="competitor-analysis.html?theme=camera_ai&jira=' + encodeURIComponent(jiraKey) + '&category=' + encodeURIComponent(competitorCategory) + '" target="_blank" style="display:inline-block;padding:6px 16px;background:#667eea;color:white;border-radius:6px;font-size:12px;text-decoration:none">📊 查看竞品分析报告</a>';
+    answer += '</div>';
+  }
+
+  return answer;
+}
+
+function qaSearchCode(q) {
+  if (!CODE_DATA || !CODE_DATA.files) return [];
+  const qLower = q.toLowerCase();
+  const results = [];
+
+  // 关键词泛化映射
+  const keywordExpansion = {
+    '隐私': ['隐私', '敏感信息', '敏感弹窗', 'privacy', '法律信息', '授权'],
+    '弹窗': ['弹窗', '弹框', '对话框', 'dialog', 'popup', '提示框'],
+    '日志': ['日志', 'log', '上报', '打点', '埋点', '数据上报'],
+    '埋点': ['埋点', 'track', 'expose', '统计', '上报', '数据'],
+    '人脸': ['人脸', 'face', '人脸识别', '人物身份', 'ReID'],
+    '直播': ['直播', '实时画面', '预览', 'live', '实时视频', '视频流'],
+    '回看': ['回看', '录像', '回放', 'playback', '时间轴', 'sdcard'],
+    '存储': ['存储', 'SD卡', '云存', 'NAS', 'storage'],
+    '看家': ['看家', '事件', '报警', '侦测', '看护', 'alarm'],
+    'AI': ['AI', '智能', '算法', 'aicamera', '人形侦测', '宠物检测'],
+    '云台': ['云台', 'PTZ', '转动', '巡航', '马达'],
+    '通话': ['通话', '对讲', '语音', '视频通话', '双向语音'],
+  };
+
+  // 扩展查询关键词
+  let expandedKeywords = [qLower];
+  Object.entries(keywordExpansion).forEach(([key, synonyms]) => {
+    if (qLower.includes(key.toLowerCase())) {
+      expandedKeywords.push(...synonyms.map(s => s.toLowerCase()));
+    }
+  });
+  expandedKeywords = [...new Set(expandedKeywords)];
+
+  // 提取原始关键词
+  const keywords = qLower.split(/[\s,，。、！？\?\!]+/).filter(w => w.length >= 1);
+
+  CODE_DATA.files.forEach(file => {
+    let score = 0;
+    const searchText = (file.name + ' ' + file.path + ' ' + file.summary + ' ' + (file.keywords || []).join(' ')).toLowerCase();
+
+    // 扩展关键词匹配
+    expandedKeywords.forEach(w => {
+      if (searchText.includes(w)) score += 5;
+    });
+
+    // 原始关键词高权重匹配
+    keywords.forEach(w => {
+      if (searchText.includes(w)) score += 8;
+    });
+
+    // 完整查询匹配
+    if (searchText.includes(qLower)) score += 10;
+
+    // 关键词精确匹配（权重更高）
+    if (file.keywords) {
+      file.keywords.forEach(kw => {
+        if (expandedKeywords.some(ek => ek.includes(kw.toLowerCase()) || kw.toLowerCase().includes(ek))) score += 8;
+      });
+    }
+
+    if (score > 0) {
+      results.push({ ...file, score, url: 'https://git.n.xiaomi.com/yanqingqing/miot.camera.spec.bot/-/blob/main/' + file.path });
+    }
+  });
+
+  return results.sort((a, b) => b.score - a.score).slice(0, 8);
+}
+
+function qaSearchDocs(q) {
+  if (!DOCS_DATA || !DOCS_DATA.categories) return [];
+  const qLower = q.toLowerCase();
+  const results = [];
+
+  // 关键词泛化映射
+  const keywordExpansion = {
+    '隐私': ['隐私', '敏感信息', '敏感弹窗', 'privacy', '法律信息', '授权'],
+    '弹窗': ['弹窗', '弹框', '对话框', 'dialog', 'popup', '提示框'],
+    '接入': ['接入', '厂商', '对接', '合作', '集成', '流程'],
+    '规范': ['规范', '标准', '指南', 'SOP', '模板'],
+    '说明书': ['说明书', '功能说明', '规格', 'spec'],
+    '需求': ['需求', 'PRD', '产品需求', '功能需求'],
+  };
+
+  // 扩展查询关键词
+  let expandedKeywords = [qLower];
+  Object.entries(keywordExpansion).forEach(([key, synonyms]) => {
+    if (qLower.includes(key)) {
+      expandedKeywords.push(...synonyms);
+    }
+  });
+  expandedKeywords = [...new Set(expandedKeywords)];
+
+  Object.entries(DOCS_DATA.categories).forEach(([cat, info]) => {
+    (info.docs || []).forEach(doc => {
+      const searchText = (doc.title + ' ' + (doc.summary || '') + ' ' + cat).toLowerCase();
+      let score = 0;
+
+      // 扩展关键词匹配
+      expandedKeywords.forEach(w => {
+        if (searchText.includes(w)) score += 3;
+      });
+
+      // 原始关键词高权重匹配
+      qLower.split(/\s+/).forEach(w => {
+        if (w.length >= 2 && searchText.includes(w)) score += 5;
+      });
+
+      if (score > 0) {
+        results.push({ ...doc, category: cat, score, url: 'https://mi.feishu.cn/' + doc.type + '/' + doc.id });
+      }
+    });
+  });
+
+  return results.sort((a, b) => b.score - a.score).slice(0, 5);
+}
+
+function qaGenerateFeatureListAnswer(q, code, docs) {
+  const qLower = q.toLowerCase();
+  const isAIQuestion = /ai|智能|算法/.test(qLower);
+
+  // AI 功能完整清单
+  const aiFeatures = {
+    '🔍 侦测类': [
+      { name: '人形侦测', file: 'Main/aicamera/HumanDetection.js', desc: '检测画面中的人形目标，支持灵敏度配置、区域设置', config: 'spec: ai-detection/human-detection-switch' },
+      { name: '移动侦测', file: 'Main/aicamera/HumanDetection.js', desc: '检测画面中的运动物体', config: 'spec: ai-detection/motion-detection-switch' },
+      { name: '宠物检测', file: 'Main/aicamera/PetDetection.js', desc: '检测猫狗等宠物（新版本替代宠物识别）', config: 'spec: ai-detection/pet-detection-switch' },
+      { name: '异常声响检测', file: 'Main/aicamera/AbnormalSound.js', desc: '检测哭声、玻璃破碎等异常声音', config: 'spec: ai-detection/abnormal-sound-detection' },
+      { name: '烟火检测', file: 'Main/aicamera/SmokeDetection.js', desc: '检测烟雾和火焰，包含电话外呼功能', config: 'spec: ai-detection/smoke-detection-switch' },
+      { name: '车辆检测', file: 'Main/aicamera/AICameraPage.js', desc: '检测画面中的车辆', config: 'spec: ai-detection/vehicle-detection-switch' }
+    ],
+    '👤 识别类': [
+      { name: '人脸识别', file: 'Main/aicamera/FaceManager.js', desc: '识别家庭成员和陌生人（云端算法）', config: '⚠️ 不要配置 face-detection-switch，否则认为是本地算法' },
+      { name: '人物身份识别(ReID)', file: 'Main/aicamera/PersonReID.js', desc: '跨摄像头追踪同一人物', config: '厂商需配置 reid 的 spec' },
+      { name: '每日故事', file: 'Main/aicamera/DailyStory.js', desc: '自动生成每日精彩瞬间视频', config: '硬编码中配置 model' }
+    ],
+    '🛡️ 保护类': [
+      { name: '虚拟围栏', file: 'Main/aicamera/VirtualFence.js', desc: '设定警戒区域，越界报警', config: 'spec: 按文档定义形状，不能按平台描述' },
+      { name: '区域隐私保护', file: 'Main/aicamera/VirtualFence.js', desc: '遮挡指定区域画面', config: 'spec: privacy-zone 配置' },
+      { name: '家人守护', file: 'Main/childCareCom/FamilyGuard.js', desc: '监测家人活动情况，关怀老人', config: 'family-guard-config 默认值为空字符串' }
+    ],
+    '🎯 高级功能': [
+      { name: '慧眼(LLM)', file: 'Main/huiYan/HuiYanPage.js', desc: '集成大模型能力，支持智能问答、场景分析', config: '需要开通慧眼服务' },
+      { name: '手势识别', file: 'Main/live/AudioVideoCallPage.js', desc: '识别手势触发通话等功能', config: 'spec: gesture-detection' },
+      { name: '哭声检测', file: 'Main/aicamera/AbnormalSound.js', desc: '检测婴儿哭声，用于看护场景', config: 'spec: abnormal-sound-detection' }
+    ]
+  };
+
+  // 如果是 AI 相关问题，展示完整 AI 功能清单
+  if (isAIQuestion || Object.keys(aiFeatures).some(cat => cat.includes('侦测') || cat.includes('识别'))) {
+    let answer = '<b>📋 结论</b>：摄像机目前已支持以下 AI 功能：<br><br>';
+
+    for (const [category, features] of Object.entries(aiFeatures)) {
+      answer += '<b>' + category + '</b><br>';
+      features.forEach(f => {
+        answer += '• <b>' + esc(f.name)+'</b>';
+        answer += '<br>&nbsp;&nbsp;&nbsp;&nbsp;📁 ' + esc(f.file);
+        answer += '<br>&nbsp;&nbsp;&nbsp;&nbsp;📝 ' + esc(f.desc);
+        answer += '<br>&nbsp;&nbsp;&nbsp;&nbsp;⚙️ ' + esc(f.config);
+        answer += '<br>';
+      });
+      answer += '<br>';
+    }
+
+    answer += '<b>📋 配置注意事项</b><br>';
+    answer += '• 人脸识别是云端算法，spec 中不要配置 face-detection-switch<br>';
+    answer += '• 虚拟围栏形状需按文档定义，不能按平台描述<br>';
+    answer += '• 家人守护的 family-guard-config 默认值必须为空字符串<br>';
+    answer += '• 部分功能有硬编码限制，需检查 model 列表<br><br>';
+
+    answer += '<b>🔧 代码目录</b><br>';
+    answer += '• AI 功能主目录：<code>Main/aicamera/</code><br>';
+    answer += '• 慧眼(LLM)目录：<code>Main/huiYan/</code><br>';
+    answer += '• 看护功能目录：<code>Main/childCareCom/</code><br>';
+    answer += '• 配置目录：<code>Main/stdConfig/</code><br><br>';
+
+    if (docs.length > 0) {
+      answer += '<b>📖 参考文档</b><br>';
+      docs.slice(0, 3).forEach(r => {
+        answer += '• <a href="' + esc(r.url) + '" target="_blank">' + esc(r.title) + '</a><br>';
+      });
+    }
+
+    return answer;
+  }
+
+  // 埋点相关问题
+  const isTrackingQuestion = /埋点|点位|track|expose|统计|上报|数据/.test(qLower);
+  if (isTrackingQuestion) {
+    let answer = '<b>📋 结论</b>：摄像机埋点系统包含以下内容：<br><br>';
+
+    answer += '<b>📊 埋点事件类型</b><br>';
+    answer += '• <b>expose（曝光）</b>：页面/组件展示时触发，如首页卡片曝光、直播画面曝光<br>';
+    answer += '• <b>click（点击）</b>：用户点击操作时触发，如按钮点击、功能入口点击<br>';
+    answer += '• <b>pageview（页面访问）</b>：页面加载时触发，统计 PV 和停留时长<br><br>';
+
+    answer += '<b>📁 核心代码文件</b><br>';
+    answer += '• <b>useTrack.js</b>：直播埋点 hook，定义直播相关事件<br>';
+    answer += '• <b>TrackUtil.js</b>：埋点工具类，提供 newOneTrack 上报方法<br>';
+    answer += '• <b>exposeEvents.js</b>：曝光事件定义，包含 card_id 配置<br>';
+    answer += '• <b>clickEvents.js</b>：点击事件定义<br>';
+    answer += '• <b>settingTrack.js</b>：设置页面埋点<br>';
+    answer += '• <b>aiTrack.js</b>：AI 功能埋点<br><br>';
+
+    answer += '<b>🔧 埋点调用示例</b><br>';
+    answer += '<code>// 直播画面曝光<br>';
+    answer += 'cameraRenderView.expose(did)<br>';
+    answer += '// 事件: expose, ref: camera_homepage, card_id: 10026</code><br><br>';
+
+    answer += '<b>📋 数据平台查询</b><br>';
+    answer += '• 在数据工场中按以下条件筛选：<br>';
+    answer += '&nbsp;&nbsp;- 事件: expose / click / pageview<br>';
+    answer += '&nbsp;&nbsp;- ref: camera_homepage<br>';
+    answer += '&nbsp;&nbsp;- card_id: 具体业务 ID<br><br>';
+
+    answer += '<b>📖 参考文档</b><br>';
+    answer += '• docs/埋点规范.md<br>';
+    answer += '• docs/数据平台查询指南.md<br>';
+
+    // 从代码索引中提取相关文件
+    const trackingFiles = code.filter(r =>
+      r.module === '埋点模块' ||
+      (r.keywords && r.keywords.some(k => /埋点|track|expose/.test(k)))
+    );
+    if (trackingFiles.length > 0) {
+      answer += '<br><b>💻 相关代码文件</b><br>';
+      trackingFiles.slice(0, 5).forEach(r => {
+        answer += '• <a href="' + esc(r.url) + '" target="_blank">' + esc(r.name) + '</a>：' + esc(r.summary).substring(0, 50) + '<br>';
+      });
+    }
+
+    return answer;
+  }
+
+  // 非 AI 功能问题，使用通用功能列表
+  let answer = '<b>📋 结论</b>：摄像机目前已支持以下功能：<br><br>';
+
+  const features = {};
+  code.forEach(r => {
+    if (r.features) {
+      r.features.forEach(f => {
+        if (!features[f]) features[f] = { name: f, files: [] };
+        features[f].files.push(r.name);
+      });
+    }
+  });
+
+  if (Object.keys(features).length > 0) {
+    const categories = {
+      '🔍 侦测类': ['人形侦测', '移动侦测', '宠物检测', '异常声响检测', '烟火检测'],
+      '👤 识别类': ['人脸识别', '人物身份识别', '跨摄像头追踪', '每日故事'],
+      '🛡️ 保护类': ['虚拟围栏', '区域隐私保护', '家人守护']
+    };
+
+    for (const [catName, catFeatures] of Object.entries(categories)) {
+      const matched = catFeatures.filter(f => features[f]);
+      if (matched.length > 0) {
+        answer += '<b>' + catName + '</b><br>';
+        matched.forEach(f => { answer += '• ' + esc(f) + '<br>'; });
+        answer += '<br>';
+      }
+    }
+  }
+
+  answer += '<b>⚙️ 配置方式</b><br>';
+  answer += '• 在 IoT 平台配置相关 spec<br>';
+  answer += '• 部分功能有硬编码限制（需检查 model 列表）<br>';
+
+  if (docs.length > 0) {
+    answer += '<br><b>📖 参考文档</b><br>';
+    docs.slice(0, 2).forEach(r => {
+      answer += '• <a href="' + esc(r.url) + '" target="_blank">' + esc(r.title) + '</a><br>';
+    });
+  }
+
+  return answer;
+}
+
+function qaGenerateTechnicalAnswer(q, code, docs) {
+  if (code.length === 0) {
+    return '<b>📋 结论</b>：暂未找到相关代码实现。<br><br>建议：<br>1. 尝试更具体的关键词<br>2. 查看文档目录 doc/<br>3. 联系开发人员确认';
+  }
+
+  const qLower = q.toLowerCase();
+  const moduleMapping = CODE_DATA?.moduleMapping || {};
+  let matchedModule = '';
+  for (const [keywords, modulePath] of Object.entries(moduleMapping)) {
+    if (keywords.split('/').some(k => qLower.includes(k.toLowerCase()))) {
+      matchedModule = modulePath;
+      break;
+    }
+  }
+
+  // 检测是否是埋点相关问题
+  const isTrackingQuestion = /埋点|点位|track|expose|统计|上报|数据/.test(qLower);
+  const isLiveTracking = /直播|首页|画面/.test(qLower) && isTrackingQuestion;
+
+  // 如果是直播埋点问题，给出精准回答
+  if (isLiveTracking && code.some(r => r.trackingDetails)) {
+    const trackingFile = code.find(r => r.trackingDetails);
+    if (trackingFile && trackingFile.trackingDetails.liveExpose) {
+      const detail = trackingFile.trackingDetails.liveExpose;
+      let answer = '<b>📋 结论</b>：是的，摄像机直播页有曝光埋点。';
+      answer += '<br><br><b>🎯 埋点详情</b>';
+      answer += '<br>• <b>事件名</b>：' + detail.event;
+      answer += '<br>• <b>触发时机</b>：' + detail.note;
+      answer += '<br>• <b>调用方式</b>：<code>' + detail.trigger + '</code>';
+      answer += '<br>• <b>ref</b>：' + detail.ref;
+      answer += '<br>• <b>card_id</b>：' + detail.cardId;
+      answer += '<br><br><b>📁 关键代码</b>';
+      answer += '<br>• <a href="' + esc(trackingFile.url) + '" target="_blank">' + esc(trackingFile.path) + '</a> — 埋点 hook 定义';
+      answer += '<br>• <code>' + detail.location + '</code> — expose 调用处（只打一次）';
+      answer += '<br><br><b>📊 数据平台查询</b>';
+      answer += '<br>在数据工场中按以下条件筛选：';
+      answer += '<br>• 事件: <code>' + detail.event + '</code>';
+      answer += '<br>• ref: <code>' + detail.ref + '</code>';
+      answer += '<br>• card_id: <code>' + detail.cardId + '</code>';
+      answer += '<br><br><b>📖 参考文档</b>';
+      answer += '<br>• docs/埋点规范.md';
+      return answer;
+    }
+  }
+
+  let answer = '<b>📋 结论</b>：';
+  if (matchedModule) {
+    answer += '问题定位到 <code>' + esc(matchedModule) + '</code>';
+  } else {
+    answer += '根据代码分析，找到相关实现';
+  }
+
+  answer += '<br><br><b>🎯 关键代码位置</b><br>';
+  const primary = code[0];
+  answer += '• <b>主文件</b>：<a href="' + esc(primary.url) + '" target="_blank">' + esc(primary.path) + '</a><br>';
+  answer += '• <b>功能</b>：' + esc(primary.summary) + '<br>';
+
+  if (code.length > 1) {
+    answer += '• <b>相关文件</b>：';
+    code.slice(1, 3).forEach(r => {
+      answer += '<a href="' + esc(r.url) + '" target="_blank" style="margin-left:8px">' + esc(r.name) + '</a>';
+    });
+    answer += '<br>';
+  }
+
+  answer += '<br><b>🔧 排查方向</b><br>';
+  if (qLower.includes('黑屏') || qLower.includes('卡顿')) {
+    answer += '1. 检查 P2P 连接状态（MISS 协议）<br>2. 查看 videoRender 是否正常初始化<br>3. 检查硬解码是否支持当前设备<br>';
+  } else if (qLower.includes('埋点') || qLower.includes('统计')) {
+    answer += '1. 确认事件名和参数是否正确<br>2. 检查 TrackUtil.newOneTrack 调用<br>3. 在数据平台验证数据是否上报成功<br>';
+  } else if (qLower.includes('设置') || qLower.includes('配置')) {
+    answer += '1. 检查 spec 配置是否正确（siid/piid）<br>2. 确认 IoT 平台配置项是否拉取成功<br>3. 查看是否有硬编码限制<br>';
+  } else {
+    answer += '1. 定位到上述关键文件<br>2. 搜索相关关键词定位问题代码<br>3. 检查日志输出确认执行流程<br>';
+  }
+
+  const docFiles = code.filter(r => r.type === 'markdown');
+  if (docFiles.length > 0) {
+    answer += '<br><b>📖 参考文档</b><br>';
+    docFiles.slice(0, 2).forEach(r => {
+      answer += '• <a href="' + esc(r.url) + '" target="_blank">' + esc(r.path) + '</a><br>';
+    });
+  }
+
+  return answer;
+}
+
+function qaGenerateProcessAnswer(q, docs) {
+  let answer = '<b>📋 结论</b>：这是流程性问题。<br><br>';
+
+  if (q.includes('接入') || q.includes('厂商')) {
+    answer += '<b>📋 接入步骤</b><br>1. 确认设备类型（常电/低功耗/4G）<br>2. 准备设备 Spec 配置<br>3. 完成功能测试和验证<br>4. 提交审核上线<br><br>';
+    answer += '<b>📚 相关文档</b><br>';
+    answer += '• <a href="https://mi.feishu.cn/docx/F1bxdWs6ionF1exCNzRcIQ4enEd" target="_blank">【外发版】小米IoT平台摄像机品类接入流程</a><br>';
+    answer += '• <a href="https://mi.feishu.cn/docx/OjzjdS2ltoPSMdxtztzcsdXRnqg" target="_blank">摄像机标插常见问题排查指南</a><br>';
+  } else {
+    answer += '<b>建议</b><br>1. 查阅相关文档和规范<br>2. 联系负责人获取指引<br>';
+  }
+
+  answer += '<br><b>👥 如需帮助</b>：联系 <b>周睿卿</b> 或 <b>赵容慧</b>（摄像机接入产品）';
+  return answer;
+}
+
+function qaGenerateGeneralAnswer(q, code, docs) {
+  let answer = '<b>📋 结论</b>：基于知识库分析，找到相关信息。<br><br>';
+
+  if (code.length > 0) {
+    answer += '<b>💻 相关代码</b><br>';
+    code.slice(0, 2).forEach(r => {
+      answer += '• <a href="' + esc(r.url) + '" target="_blank">' + esc(r.name) + '</a> - ' + esc(r.summary).substring(0, 50) + '<br>';
+    });
+  }
+
+  if (docs.length > 0) {
+    answer += '<br><b>📚 参考文档</b><br>';
+    docs.slice(0, 2).forEach(r => {
+      answer += '• <a href="' + esc(r.url) + '" target="_blank">' + esc(r.title) + '</a><br>';
+    });
+  }
+
+  return answer;
+}
+
+/* ===== Jira 数据和渲染 ===== */
+const JIRA='https://jira.n.xiaomi.com/browse/';
+const FIXED_PEOPLE = new Set(['周睿卿', '赵容慧']); // 问题分类和全部问题只显示这两人
+let CAT,ALL,MON;
+let sel=new Set(); // 月度发版使用的选择，初始为空表示显示全部
+let people=new Set();
+
+const SUGGEST={
+  '多语言/翻译类':'1. 补充缺失翻译\n2. 检查 UI 布局适配\n3. 建立翻译检查清单',
+  'iOS音频会话类':'1. 统一 AVAudioSession 管理\n2. 处理前后台切换\n3. 参考 Apple 音频指南',
+  'UI适配类':'1. 使用 SafeAreaView 适配刘海屏\n2. 测试多设备尺寸\n3. 检查深色模式',
+  '096AC1设备专属':'1. 检查固件接口兼容性\n2. 参考设备设计文档\n3. 与固件团队确认',
+  '人脸识别/管理':'1. 检查上传接口\n2. 验证同步逻辑\n3. 测试多人脸场景',
+  '隐私权限类':'1. 检查权限申请时机\n2. 参考隐私最佳实践\n3. 确保合规',
+  '存储/回看类':'1. 检查 P2P 连接状态\n2. 优化下载队列\n3. 处理网络切换场景',
+  '直播/视频类':'1. 检查视频流初始化\n2. 优化内存管理\n3. 增加重连机制',
+  '看家助手/事件类':'1. 检查事件上报逻辑\n2. 优化事件过滤\n3. 确保消息模板完整',
+  '视频通话类':'1. 检查通话连接逻辑\n2. 优化音频路由\n3. 处理异常断开',
+  '云台/PTZ类':'1. 检查云台控制指令\n2. 优化响应速度\n3. 处理边界位置',
+  '推送消息类':'1. 检查推送开关逻辑\n2. 确保消息类型一致\n3. 优化本地通知',
+  '车机/多路同屏类':'1. 适配车机 UI\n2. 优化多路流管理\n3. 处理画面切换',
+  '深色模式':'1. 检查颜色适配\n2. 测试主题切换\n3. 确保对比度',
+  '首页/卡片类':'1. 优化卡片布局\n2. 检查数据加载\n3. 适配不同屏幕',
+  '产品百科/设备信息类':'1. 确保信息准确\n2. 优化展示布局\n3. 支持多语言',
+  '语控/小爱类':'1. 检查语音指令映射\n2. 优化响应流程\n3. 处理边界情况',
+  '绑定/配网类':'1. 优化配网流程\n2. 处理超时重试\n3. 提供清晰引导',
+  '连接/配网类':'1. 检查连接状态管理\n2. 优化重连逻辑\n3. 处理弱网场景'
+};
+
+const COMP={
+  '多语言/翻译类':'萤石云支持 20+ 语言，建议接入专业翻译服务',
+  'iOS音频会话类':'Ring 使用 AVAudioSession，参考 Apple 音频指南',
+  'UI适配类':'萤石云适配刘海屏，海康支持多端自适应',
+  '人脸识别/管理':'萤石云支持人脸库管理，TP-Link 检测准确率高',
+  '隐私权限类':'Ring 权限申请合理，参考 GDPR 合规要求',
+  '存储/回看类':'萤石云支持双存储，TP-Link 断点续传体验好',
+  '直播/视频类':'萤石云直播延迟低，海康支持多码率自适应',
+  '看家助手/事件类':'萤石云事件分类清晰，海康 AI 检测准确',
+  '推送消息类':'Ring 推送及时，支持富媒体通知',
+  '车机/多路同屏类':'海康支持多路同屏，萤石云有车载方案'
+};
+
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
+
+/* ===== 周报生成（基于 Jira 操作数据） ===== */
+const TYPE_NAMES={
+  comment:'评论',resolve:'解决',status_change:'状态变更',assign:'指派变更',
+  reproduce:'复现验证',analyze:'问题分析',transfer:'转交',field_change:'字段变更'
+};
+const TYPE_ICONS={
+  comment:'💬',resolve:'✅',status_change:'🔄',assign:'👤',
+  reproduce:'🔬',analyze:'🔍',transfer:'↗️',field_change:'✏️'
+};
+
+async function generateReport(){
+  // 加载 Jira 操作数据
+  let acts=[];
+  try{
+    const d=await fetch('boards/activity-data.json').then(r=>r.json());
+    acts=d.activities||[];
+    window._actData=d;
+  }catch(e){}
+
+  if(!ALL)return '<div style="padding:20px;color:#999">数据加载失败</div>';
+  const now=new Date();
+  const weekStart=new Date(now.getTime()-7*24*60*60*1000);
+  const dateRange=weekStart.toLocaleDateString('zh-CN')+' ~ '+now.toLocaleDateString('zh-CN');
+
+  // 本周 Jira 概况
+  const myIssues=ALL.issues.filter(i=>FIXED_PEOPLE.has(i.assignee));
+
+  // 按操作类型分组
+  const byType={};
+  acts.forEach(a=>{if(!byType[a.type])byType[a.type]=[];byType[a.type].push(a);});
+
+  // 按 Jira 分组
+  const byKey={};
+  acts.forEach(a=>{if(!byKey[a.key])byKey[a.key]=[];byKey[a.key].push(a);});
+
+  // 极简版：分「已解决」和「其他操作」
+  let mini=[];
+  if(acts.length===0){
+    mini.push('（本周暂无操作记录）');
+  }else{
+    const resolved=[], other=[];
+    Object.keys(byKey).forEach(key=>{
+      const items=byKey[key];
+      const summary=items[0].summary;
+      const isResolved=items.some(a=>a.type==='resolve'||a.type==='status_change'&&a.detail&&a.detail.includes('Resolved'));
+      const types=[...new Set(items.map(a=>TYPE_NAMES[a.type]||a.type))].join('+');
+      const line=key+' '+summary+' ['+types+']';
+      (isResolved?resolved:other).push(line);
+    });
+    if(resolved.length){mini.push('✅ 已解决');resolved.forEach(l=>mini.push('  '+l));}
+    if(other.length){if(resolved.length)mini.push('');mini.push('🔄 其他操作');other.forEach(l=>mini.push('  '+l));}
+  }
+  const miniText=mini.join('\n');
+
+  // 详细版：按 Jira 展开每条操作
+  let detail=[];
+  if(acts.length===0){
+    detail.push('（本周暂无操作记录）');
+  }else{
+    Object.keys(byKey).forEach(key=>{
+      const items=byKey[key];
+      const summary=items[0].summary;
+      detail.push('【'+key+'】'+summary);
+      items.forEach(a=>{
+        const t=new Date(a.time).toLocaleDateString('zh-CN',{month:'numeric',day:'numeric'});
+        const typeName=TYPE_NAMES[a.type]||a.type;
+        detail.push('  '+t+' '+typeName+(a.detail?': '+a.detail:''));
+      });
+    });
+  }
+  const detailText=detail.join('\n');
+
+  return {miniText,detailText,dateRange,count:acts.length,byType,byKey,acts};
+}
+
+async function renderReport(){
+  const result=await generateReport();
+  if(typeof result==='string'){
+    document.getElementById('report-content').innerHTML=result;
+    return;
+  }
+  const {miniText,detailText,dateRange,count,byType,byKey,acts}=result;
+  window._miniText=miniText;
+  window._detailText=detailText;
+
+  let html='';
+  // 顶部信息栏
+  html+='<div style="margin-bottom:12px;padding:10px 14px;background:#f8f9fa;border-radius:6px;font-size:12px;color:#666;display:flex;gap:16px">';
+  html+='<span>📅 '+esc(dateRange)+'</span>';
+  html+='<span>📝 本周操作: '+count+' 次</span>';
+  html+='</div>';
+
+  if(acts.length===0){
+    html+='<div style="text-align:center;padding:30px;color:#999">本周暂无操作记录</div>';
+    document.getElementById('report-content').innerHTML=html;
+    return;
+  }
+
+  // 操作类型统计
+  html+='<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">';
+  Object.keys(byType).sort((a,b)=>byType[b].length-byType[a].length).forEach(type=>{
+    const icon=TYPE_ICONS[type]||'📌';
+    const name=TYPE_NAMES[type]||type;
+    html+='<div style="padding:6px 12px;background:#f0f4ff;border-radius:8px;font-size:11px">'+icon+' '+name+': <strong>'+byType[type].length+'</strong>次</div>';
+  });
+  html+='</div>';
+
+  // 极简版
+  html+='<div style="margin-bottom:14px;padding:12px;background:#fff;border:1px solid #e0e0e0;border-radius:8px">';
+  html+='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">';
+  html+='<span style="font-size:13px;font-weight:600;color:#667eea">极简版（复制到周报）</span>';
+  html+='<button class="btn" onclick="copyText(\'mini\')" id="btn-mini" style="padding:3px 10px;font-size:10px">📋 复制</button>';
+  html+='</div>';
+  miniText.split('\n').forEach(line=>{
+    if(line.startsWith('✅')||line.startsWith('🔄')){
+      html+='<div style="padding:4px 0 2px;font-size:12px;font-weight:600;color:#667eea">'+esc(line)+'</div>';
+    }else{
+      html+='<div style="padding:2px 0;font-size:12px;color:#333;padding-left:4px">'+esc(line)+'</div>';
+    }
+  });
+  html+='</div>';
+
+  // 详细版
+  html+='<div style="margin-bottom:14px;padding:12px;background:#fff;border:1px solid #e0e0e0;border-radius:8px">';
+  html+='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">';
+  html+='<span style="font-size:13px;font-weight:600;color:#667eea">详细版</span>';
+  html+='<button class="btn" onclick="copyText(\'detail\')" id="btn-detail" style="padding:3px 10px;font-size:10px">📋 复制</button>';
+  html+='</div>';
+  Object.keys(byKey).forEach(key=>{
+    const items=byKey[key];
+    const summary=items[0].summary;
+    html+='<div style="margin-bottom:8px;padding:8px 10px;background:#f8f9fa;border-radius:6px">';
+    html+='<div style="font-size:12px;font-weight:600;margin-bottom:4px"><a href="'+JIRA+esc(key)+'" target="_blank">'+esc(key)+'</a> '+esc(summary)+'</div>';
+    items.forEach(a=>{
+      const d=new Date(a.time);
+      const dateStr=(d.getMonth()+1)+'/'+d.getDate();
+      const icon=TYPE_ICONS[a.type]||'📌';
+      const name=TYPE_NAMES[a.type]||a.type;
+      const detail=a.detail?': '+esc(a.detail):'';
+      html+='<div style="padding:1px 0;font-size:11px;color:#666;padding-left:8px">'+dateStr+' '+icon+' '+name+detail+'</div>';
+    });
+    html+='</div>';
+  });
+  html+='</div>';
+
+  document.getElementById('report-content').innerHTML=html;
+}
+
+function copyText(ver){
+  const text=ver==='mini'?(window._miniText||''):(window._detailText||'');
+  if(!text)return;
+  const btn=document.getElementById(ver==='mini'?'btn-mini':'btn-detail');
+  const doBtn=()=>{if(btn){btn.textContent='✅ 已复制';setTimeout(()=>{btn.textContent='📋 复制'},1500);}};
+  navigator.clipboard.writeText(text).then(doBtn).catch(()=>{
+    const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();
+    document.execCommand('copy');document.body.removeChild(ta);doBtn();
+  });
+}
+
+function renderKbSync(){
+  // 渲染知识库同步区域
+  const syncEl=document.getElementById('kb-sync-area');
+  const syncBadge=document.getElementById('kb-sync-badge');
+  if(syncEl&&KB_DATA){
+    const pending=(KB_DATA.pending||[]).filter(p=>!p.done);
+    syncBadge.textContent=pending.length;
+    let html='';
+    if(pending.length===0){
+      html='<div style="text-align:center;padding:12px;color:#2e7d32">✅ 知识库无需更新，所有 Jira 操作已同步</div>';
+    }else{
+      const TYPE_INFO={
+        new_resolution:{icon:'📝',label:'新解决',color:'#e65100'},
+        status_update:{icon:'🔄',label:'状态变更',color:'#1565c0'},
+        solution_in_comment:{icon:'💬',label:'评论含方案',color:'#7b1fa2'},
+        stale_kb_entry:{icon:'⚠️',label:'知识库过时',color:'#c62828'},
+      };
+      pending.forEach((p,i)=>{
+        const info=TYPE_INFO[p.type]||{icon:'📌',label:p.type,color:'#666'};
+        html+='<div style="padding:8px 10px;background:#fff;border:1px solid #eee;border-left:3px solid '+info.color+';border-radius:4px;margin-bottom:6px">';
+        html+='<div style="display:flex;justify-content:space-between;align-items:center">';
+        html+='<div><span style="font-size:10px;padding:2px 5px;background:'+info.color+'22;color:'+info.color+';border-radius:3px;margin-right:4px">'+info.icon+' '+info.label+'</span>';
+        html+='<a href="'+JIRA+esc(p.key)+'" target="_blank" style="font-weight:600;font-size:11px">'+esc(p.key)+'</a> '+esc(p.summary||'').substring(0,40)+'</div>';
+        html+='<button class="btn" onclick="markKbDone('+i+')" style="padding:2px 8px;font-size:10px;background:#e0e0e0;color:#333">✅</button>';
+        html+='</div></div>';
+      });
+    }
+    syncEl.innerHTML=html;
+  }
+
+  // 渲染解决方案数量
+  const solCountEl=document.getElementById('kb-sol-count');
+  if(solCountEl&&KB_DATA&&KB_DATA.kb_index){
+    solCountEl.textContent=KB_DATA.kb_index.total||0;
+  }
+
+  // 渲染飞书文档索引
+  const docCountEl=document.getElementById('kb-doc-count');
+  const docListEl=document.getElementById('kb-docs-list');
+  if(DOCS_DATA&&DOCS_DATA.categories){
+    if(docCountEl)docCountEl.textContent=DOCS_DATA.total;
+    if(docListEl){
+      let html='';
+      Object.entries(DOCS_DATA.categories).forEach(([cat,info])=>{
+        const icon=info.icon||'📄';
+        const desc=info.description||'';
+        const docs=info.docs||[];
+        html+='<div style="margin-bottom:10px;background:#fff;border:1px solid #eee;border-radius:8px;overflow:hidden">';
+        html+='<div style="padding:8px 12px;background:#f8f9fa;border-bottom:1px solid #eee;display:flex;justify-content:space-between;align-items:center;cursor:pointer" onclick="this.nextElementSibling.style.display=this.nextElementSibling.style.display===\'none\'?\'block\':\'none\'">';
+        html+='<div><span style="margin-right:6px">'+icon+'</span><span style="font-size:12px;font-weight:600;color:#333">'+esc(cat)+'</span><span style="font-size:11px;color:#999;margin-left:6px">('+docs.length+')</span></div>';
+        html+='<span style="font-size:10px;color:#999">▼</span></div>';
+        html+='<div style="display:block">';
+        if(desc)html+='<div style="padding:5px 12px;font-size:11px;color:#888;border-bottom:1px solid #f0f0f0">'+esc(desc)+'</div>';
+        docs.forEach(doc=>{
+          html+='<div style="padding:6px 12px;border-bottom:1px solid #f0f0f0">';
+          html+='<a href="https://mi.feishu.cn/'+esc(doc.type)+'/'+esc(doc.id)+'" target="_blank" style="font-size:12px;color:#333;text-decoration:none">'+esc(doc.title)+'</a>';
+          if(doc.summary)html+='<div style="font-size:10px;color:#999;margin-top:1px">'+esc(doc.summary).substring(0,60)+'</div>';
+          html+='</div>';
+        });
+        html+='</div></div>';
+      });
+      docListEl.innerHTML=html;
+    }
+  }
+}
+
+// 知识库智能搜索
+let _searchTimer=null;
+function kbSearchLive(){
+  clearTimeout(_searchTimer);
+  const q=document.getElementById('kb-search-input').value.trim();
+  const el=document.getElementById('kb-search-results');
+  if(!q){el.innerHTML='';return;}
+  // 防抖：300ms 后执行
+  _searchTimer=setTimeout(()=>kbSearchAnswer(q,el),300);
+}
+
+function kbSearchAnswer(q,el){
+  el.innerHTML='<div style="padding:12px;color:#999;font-size:12px;text-align:center">🔍 正在分析...</div>';
+
+  // 智能提取关键词和意图
+  const analysis=analyzeQuestion(q);
+  const keywords=analysis.keywords;
+
+  // 使用多个关键词进行搜索
+  const solResults=[];
+  const jiraResults=[];
+  const docResults=[];
+  const codeResults=[];
+  const seenKeys=new Set();
+
+  // 用原始问题和提取的关键词分别搜索
+  [q,...keywords].forEach(query=>{
+    if(!query||query.length<2)return;
+    searchSolutions(query).forEach(r=>{if(!seenKeys.has(r.key)){seenKeys.add(r.key);solResults.push(r);}});
+    searchJiraIssues(query).forEach(r=>{if(!seenKeys.has(r.key)){seenKeys.add(r.key);jiraResults.push(r);}});
+    searchFeishuDocs(query).forEach(r=>{if(!seenKeys.has(r.key)){seenKeys.add(r.key);docResults.push(r);}});
+    searchCodeRepo(query).forEach(r=>{if(!seenKeys.has(r.key)){seenKeys.add(r.key);codeResults.push(r);}});
+  });
+
+  // 按分数排序
+  solResults.sort((a,b)=>b.score-a.score);
+  jiraResults.sort((a,b)=>b.score-a.score);
+  docResults.sort((a,b)=>b.score-a.score);
+  codeResults.sort((a,b)=>b.score-a.score);
+
+  const totalHits=solResults.length+jiraResults.length+docResults.length+codeResults.length;
+
+  // 检测是否是 Jira 编号
+  const jiraKeyMatch=q.match(/([A-Z][A-Z0-9]+-\d+)/i);
+  const isJiraKey=!!jiraKeyMatch;
+  const jiraKey=isJiraKey?jiraKeyMatch[1].toUpperCase():'';
+
+  if(!totalHits){
+    // 没有匹配结果时，提供智能分析和建议
+    let html='<div style="background:#fff;border-radius:8px;border:1px solid #e8e8e8;overflow:hidden">';
+    // AI 分析头部
+    html+='<div style="background:linear-gradient(135deg,#f59e0b 0%,#d97706 100%);color:#fff;padding:16px">';
+    html+='<div style="font-size:14px;font-weight:600;margin-bottom:8px">🔍 智能分析</div>';
+    if(isJiraKey){
+      html+='<div style="font-size:13px;line-height:1.6">知识库中暂未收录 <b>'+esc(jiraKey)+'</b> 的解决方案。基于问题分析，以下是一些建议：</div>';
+    }else{
+      html+='<div style="font-size:13px;line-height:1.6">知识库中暂未找到「'+esc(q)+'」的直接匹配。基于问题分析，以下是一些建议：</div>';
+    }
+    html+='</div>';
+
+    // 问题分析
+    html+='<div style="padding:14px 16px;border-bottom:1px solid #f0f0f0">';
+    html+='<div style="font-size:12px;font-weight:600;color:#1e40af;margin-bottom:8px">📋 问题分析</div>';
+    html+='<div style="padding:10px;background:#eff6ff;border-radius:6px">';
+    html+='<div style="font-size:12px;color:#1e3a8a;line-height:1.6">'+generateAnalysisAnswer(q,analysis)+'</div>';
+    html+='</div></div>';
+
+    // Jira 项目分析
+    if(isJiraKey){
+      const project=jiraKey.split('-')[0];
+      const projectInfo=analyzeJiraProject(project);
+      html+='<div style="padding:14px 16px;border-bottom:1px solid #f0f0f0">';
+      html+='<div style="font-size:12px;font-weight:600;color:#7c3aed;margin-bottom:8px">🏷️ 项目信息</div>';
+      html+='<div style="padding:10px;background:#f5f3ff;border-radius:6px">';
+      html+='<div style="font-size:12px;color:#5b21b6"><b>项目代码：</b>'+esc(project)+'</div>';
+      html+='<div style="font-size:12px;color:#5b21b6;margin-top:4px"><b>可能的项目：</b>'+esc(projectInfo.name)+'</div>';
+      html+='<div style="font-size:12px;color:#5b21b6;margin-top:4px"><b>常见问题类型：</b>'+esc(projectInfo.commonIssues)+'</div>';
+      html+='</div></div>';
+    }
+
+    // 建议的处理步骤
+    html+='<div style="padding:14px 16px;border-bottom:1px solid #f0f0f0">';
+    html+='<div style="font-size:12px;font-weight:600;color:#2e7d32;margin-bottom:8px">💡 建议的处理步骤</div>';
+    html+='<div style="padding:10px;background:#f0fdf4;border-radius:6px">';
+    html+='<div style="font-size:12px;color:#166534;line-height:1.8">'+generateSuggestionSteps(q,analysis,isJiraKey)+'</div>';
+    html+='</div></div>';
+
+    // 快捷链接
+    html+='<div style="padding:14px 16px">';
+    html+='<div style="font-size:12px;font-weight:600;color:#7c3aed;margin-bottom:8px">🔗 快捷操作</div>';
+    html+='<div style="display:flex;flex-wrap:wrap;gap:8px">';
+    if(isJiraKey){
+      html+='<a href="'+JIRA+esc(jiraKey)+'" target="_blank" style="display:inline-flex;align-items:center;gap:4px;padding:8px 12px;background:#f3f4f6;border-radius:6px;font-size:12px;color:#374151;text-decoration:none">📋 查看 Jira 详情</a>';
+      html+='<a href="https://jira.n.xiaomi.com/issues/?jql=summary%20~%20%22'+encodeURIComponent(jiraKey)+'%22" target="_blank" style="display:inline-flex;align-items:center;gap:4px;padding:8px 12px;background:#f3f4f6;border-radius:6px;font-size:12px;color:#374151;text-decoration:none">🔍 Jira 搜索相似</a>';
+    }
+    html+='<a href="https://jira.n.xiaomi.com/issues/?jql=summary%20~%20%22'+encodeURIComponent(q)+'%22" target="_blank" style="display:inline-flex;align-items:center;gap:4px;padding:8px 12px;background:#f3f4f6;border-radius:6px;font-size:12px;color:#374151;text-decoration:none">🔍 Jira 全文搜索</a>';
+    html+='<a href="https://mi.feishu.cn/search?q='+encodeURIComponent(q)+'" target="_blank" style="display:inline-flex;align-items:center;gap:4px;padding:8px 12px;background:#f3f4f6;border-radius:6px;font-size:12px;color:#374151;text-decoration:none">📄 飞书文档搜索</a>';
+    html+='</div></div>';
+
+    html+='</div>';
+    el.innerHTML=html;
+    return;
+  }
+  let html='<div style="background:#fff;border-radius:8px;border:1px solid #e8e8e8;overflow:hidden">';
+  // 头部：AI 回答
+  html+='<div style="background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:#fff;padding:16px">';
+  html+='<div style="font-size:14px;font-weight:600;margin-bottom:8px">💡 智能回答</div>';
+  html+='<div style="font-size:13px;line-height:1.6">'+generateSmartAnswer(q,analysis,solResults,jiraResults,docResults,codeResults)+'</div>';
+  html+='</div>';
+  // 解决方案详情
+  if(solResults.length){
+    const best=solResults[0];
+    const detail=extractSolutionDetail(best.key);
+    html+='<div style="padding:14px 16px;border-bottom:1px solid #f0f0f0">';
+    html+='<div style="font-size:12px;color:#2e7d32;font-weight:600;margin-bottom:10px">✅ 最佳解决方案</div>';
+    html+='<div style="padding:12px;background:#f0fdf4;border-radius:8px;border-left:3px solid #22c55e">';
+    html+='<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">';
+    html+='<a href="'+JIRA+esc(best.key)+'" target="_blank" style="color:#16a34a;font-weight:600;font-size:13px;text-decoration:none">'+esc(best.key)+'</a>';
+    html+='<span style="color:#666;font-size:12px">'+esc(best.summary||'')+'</span>';
+    html+='</div>';
+    if(detail){
+      html+='<div style="font-size:12px;color:#15803d;line-height:1.6">'+detail+'</div>';
+    }else if(best.solution){
+      html+='<div style="font-size:12px;color:#15803d"><strong>解决方案：</strong>'+esc(best.solution)+'</div>';
+    }
+    if(best.location)html+='<div style="font-size:11px;color:#16a34a;margin-top:6px">📍 解决位置：'+esc(best.location)+'</div>';
+    html+='</div>';
+    // 其他相关方案
+    if(solResults.length>1){
+      html+='<div style="margin-top:10px">';
+      html+='<div style="font-size:11px;color:#666;margin-bottom:6px">其他相关方案：</div>';
+      solResults.slice(1,3).forEach(r=>{
+        html+='<div style="padding:6px 8px;background:#f8f8f8;border-radius:4px;margin-bottom:4px;font-size:11px">';
+        html+='<a href="'+JIRA+esc(r.key)+'" target="_blank" style="color:#16a34a;text-decoration:none">'+esc(r.key)+'</a>';
+        html+='<span style="color:#666;margin-left:6px">'+esc(r.summary||'').substring(0,35)+'</span>';
+        if(r.solution)html+='<span style="color:#15803d;margin-left:6px">→ '+esc(r.solution).substring(0,40)+'</span>';
+        html+='</div>';
+      });
+      html+='</div>';
+    }
+    html+='</div>';
+  }
+  // 相关进行中的 Jira
+  if(jiraResults.length){
+    const active=jiraResults.filter(r=>r.status==='OPEN'||r.status==='In Progress');
+    if(active.length){
+      html+='<div style="padding:12px 16px;border-bottom:1px solid #f0f0f0">';
+      html+='<div style="font-size:11px;color:#d97706;font-weight:600;margin-bottom:8px">📋 相关待处理问题 ('+active.length+')</div>';
+      active.slice(0,3).forEach(r=>{
+        const statusColor=r.status==='OPEN'?'#dc2626':'#2563eb';
+        html+='<div style="padding:8px 10px;background:#fffbeb;border-radius:6px;margin-bottom:6px;display:flex;align-items:center;gap:8px">';
+        html+='<a href="'+JIRA+esc(r.key)+'" target="_blank" style="color:#92400e;font-weight:500;font-size:12px;text-decoration:none;white-space:nowrap">'+esc(r.key)+'</a>';
+        html+='<span style="flex:1;color:#666;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(r.summary).substring(0,45)+'</span>';
+        html+='<span style="font-size:10px;color:'+statusColor+';background:'+statusColor+'15;padding:2px 6px;border-radius:4px;white-space:nowrap">'+esc(r.status)+'</span>';
+        html+='</div>';
+      });
+      html+='</div>';
+    }
+  }
+  // 参考文档
+  if(docResults.length){
+    html+='<div style="padding:12px 16px;border-bottom:1px solid #f0f0f0">';
+    html+='<div style="font-size:11px;color:#667eea;font-weight:600;margin-bottom:8px">📚 参考文档 ('+docResults.length+')</div>';
+    docResults.slice(0,3).forEach(r=>{
+      html+='<div style="padding:8px 10px;background:#f0f4ff;border-radius:6px;margin-bottom:6px">';
+      html+='<a href="'+esc(r.url)+'" target="_blank" style="color:#4f46e5;font-size:12px;text-decoration:none">📄 '+esc(r.title)+'</a>';
+      html+='<span style="color:#999;font-size:10px;margin-left:6px">'+esc(r.category)+'</span>';
+      if(r.summary)html+='<div style="color:#666;font-size:11px;margin-top:2px">'+esc(r.summary).substring(0,50)+'</div>';
+      html+='</div>';
+    });
+    html+='</div>';
+  }
+
+  // 代码仓库（高置信度）- 仅技术问题展示
+  const qLower=q.toLowerCase();
+  const isTechQ=/功能|实现|代码|逻辑|机制|spec|配置|硬编码|model|埋点|点位|expose|track|统计|接口|api|sdk|播放器|云台|看家|推送|存储|ai|算法|围栏|人脸识别|宠物检测|手势|通话|夜视|畸变|录制|回看|nas|sd卡/.test(qLower);
+  const isNonTechQ=/接入流程|怎么接入|如何接入|厂商接入|对接流程|合作流程|申请流程|审批流程|找谁|联系谁|负责人|文档在哪|规范是什么|流程是什么/.test(qLower);
+  if(codeResults.length&&isTechQ&&!isNonTechQ){
+    html+='<div style="padding:12px 16px">';
+    html+='<div style="font-size:11px;color:#059669;font-weight:600;margin-bottom:8px">💻 代码仓库 - 实时状态 <span style="font-size:10px;color:#059669;background:#d1fae5;padding:2px 6px;border-radius:4px;margin-left:4px">高置信度</span></div>';
+    codeResults.slice(0,3).forEach(r=>{
+      html+='<div style="padding:10px 12px;background:#ecfdf5;border-radius:6px;margin-bottom:8px;border-left:3px solid #059669">';
+      html+='<div style="display:flex;align-items:center;gap:6px;margin-bottom:6px">';
+      html+='<span style="font-size:14px">📄</span>';
+      html+='<a href="'+esc(r.url)+'" target="_blank" style="color:#059669;font-size:13px;font-weight:600;text-decoration:none">'+esc(r.title)+'</a>';
+      html+='</div>';
+      html+='<div style="font-size:11px;color:#6b7280;margin-bottom:4px">📁 '+esc(r.path)+'</div>';
+      if(r.summary)html+='<div style="color:#374151;font-size:12px;line-height:1.5">'+esc(r.summary)+'</div>';
+      if(r.keywords&&r.keywords.length){
+        html+='<div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:4px">';
+        r.keywords.slice(0,5).forEach(k=>{
+          html+='<span style="font-size:10px;background:#d1fae5;color:#059669;padding:2px 6px;border-radius:4px">'+esc(k)+'</span>';
+        });
+        html+='</div>';
+      }
+      html+='</div>';
+    });
+    html+='</div>';
+  }
+
+  html+='</div>';
+  el.innerHTML=html;
+}
+
+// 生成 AI 风格的回答
+function generateAIAnswer(q,sol,jira,docs){
+  let answer='';
+  const hasSolution=sol.length>0;
+  const hasActiveIssue=jira.some(r=>r.status==='OPEN'||r.status==='In Progress');
+  // 根据问题类型生成回答
+  if(hasSolution){
+    const best=sol[0];
+    answer='根据知识库记录，这个问题有<b>已验证的解决方案</b>。';
+    if(best.solution){
+      answer+='<br><br><strong>核心方案：</strong>'+esc(best.solution).substring(0,100);
+    }
+    if(best.location){
+      answer+='<br><strong>操作位置：</strong>'+esc(best.location);
+    }
+    if(hasActiveIssue){
+      answer+='<br><br>⚠️ 目前有 <b>'+jira.filter(r=>r.status==='OPEN'||r.status==='In Progress').length+'</b> 个相关问题仍在处理中，建议参考已解决案例的方案。';
+    }
+  }else if(jira.length){
+    answer='知识库中暂无完全匹配的解决方案，但找到 <b>'+jira.length+'</b> 个相关问题。';
+    const open=jira.filter(r=>r.status==='OPEN').length;
+    const prog=jira.filter(r=>r.status==='In Progress').length;
+    if(open||prog){
+      answer+='<br><br>其中 '+open+' 个待处理，'+prog+' 个处理中。建议查看这些问题的进展和讨论。';
+    }
+  }else if(docs.length){
+    answer='找到 <b>'+docs.length+'</b> 篇相关文档，可能包含相关信息。';
+  }
+  return answer||'正在分析问题，请稍候...';
+}
+
+// 从 solutions.md 提取详细解决方案
+function extractSolutionDetail(jiraKey){
+  if(!SOLUTIONS_RAW)return null;
+  // 查找该 Jira 的详细描述部分
+  const regex=new RegExp('###\\s*'+jiraKey.replace(/[-\/\\^$*+?.()|[\]{}]/g,'\\$&')+'[\\s\\S]*?(?=###|$)','i');
+  const match=SOLUTIONS_RAW.match(regex);
+  if(match&&match[0]){
+    // 提取关键信息，去掉 markdown 格式
+    let detail=match[0]
+      .replace(/###\s*.*/,'')
+      .replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>')
+      .replace(/\|[^|]+\|/g,'') // 去掉表格行
+      .replace(/\n{3,}/g,'\n\n')
+      .trim();
+    // 截取前 300 字符
+    if(detail.length>300)detail=detail.substring(0,300)+'...';
+    return detail?detail.replace(/\n/g,'<br>'):'<br>';
+  }
+  return null;
+}
+
+// 生成智能摘要
+function generateSummary(q,sol,jira,docs){
+  const parts=[];
+  if(sol.length){
+    parts.push('找到 <b>'+sol.length+'</b> 个已解决的类似问题');
+  }
+  if(jira.length){
+    const open=jira.filter(i=>i.status==='OPEN').length;
+    const prog=jira.filter(i=>i.status==='In Progress').length;
+    if(open||prog){
+      const statusParts=[];
+      if(open)statusParts.push(open+' 个待处理');
+      if(prog)statusParts.push(prog+' 个处理中');
+      parts.push('发现 <b>'+statusParts.join('、')+'</b> 的相关问题');
+    }
+  }
+  if(docs.length){
+    parts.push('<b>'+docs.length+'</b> 篇相关参考文档');
+  }
+  if(sol.length&&sol[0].solution){
+    parts.push('建议参考 '+esc(sol[0].key)+' 的解决方案');
+  }
+  return parts.join('；')+'。';
+}
+
+// 搜索解决方案
+function searchSolutions(q){
+  const results=[];
+  const query=q.toLowerCase();
+  // 从 KB_DATA 搜索
+  if(KB_DATA&&KB_DATA.kb_index&&KB_DATA.kb_index.entries){
+    KB_DATA.kb_index.entries.forEach(e=>{
+      let score=0;
+      const key=(e.key||'').toLowerCase();
+      const summary=(e.summary||'').toLowerCase();
+      const solution=(e.solution||'').toLowerCase();
+      const category=(e.category||'').toLowerCase();
+
+      if(query.includes(key))score+=20;
+      const words=query.split(/\s+/).filter(w=>w.length>=1);
+      words.forEach(w=>{
+        const wl=w.toLowerCase();
+        if(summary.includes(wl))score+=5;
+        if(solution.includes(wl))score+=4;
+        if(category.includes(wl))score+=3;
+        if(key.includes(wl))score+=6;
+      });
+      if(summary.includes(query))score+=8;
+      if(solution.includes(query))score+=6;
+      if(score>0)results.push({...e,score});
+    });
+  }
+  // 从 solutions.md 表格行搜索（补充）
+  if(SOLUTIONS_RAW){
+    const lines=SOLUTIONS_RAW.split('\n');
+    lines.forEach(line=>{
+      if(!line.startsWith('|')||line.includes('---'))return;
+      const cols=line.split('|').map(c=>c.trim()).filter(Boolean);
+      if(cols.length<5)return;
+      const key=cols[0]||'';
+      const summary=cols[1]||'';
+      const category=cols[2]||'';
+      const solution=cols[3]||'';
+      const location=cols[4]||'';
+      if(results.some(r=>r.key===key))return;
+      let score=0;
+      const keyLower=key.toLowerCase();
+      const summaryLower=summary.toLowerCase();
+      const solutionLower=solution.toLowerCase();
+      const categoryLower=category.toLowerCase();
+
+      if(query.includes(keyLower))score+=20;
+      const words=query.split(/\s+/).filter(w=>w.length>=1);
+      words.forEach(w=>{
+        const wl=w.toLowerCase();
+        if(summaryLower.includes(wl))score+=5;
+        if(solutionLower.includes(wl))score+=4;
+        if(categoryLower.includes(wl))score+=3;
+        if(keyLower.includes(wl))score+=6;
+      });
+      if(summaryLower.includes(query))score+=8;
+      if(solutionLower.includes(query))score+=6;
+      if(score>0)results.push({key,summary,category,solution,location,score});
+    });
+  }
+  return results.sort((a,b)=>b.score-a.score).slice(0,5);
+}
+
+// 搜索 Jira 问题
+function searchJiraIssues(q){
+  const results=[];
+  const query=q.toLowerCase();
+  if(!ALL||!ALL.issues)return results;
+  ALL.issues.forEach(issue=>{
+    let score=0;
+    const key=(issue.key||'').toLowerCase();
+    const summary=(issue.summary||'').toLowerCase();
+    const category=(issue.category||'').toLowerCase();
+    const assignee=(issue.assignee||'').toLowerCase();
+
+    if(query.includes(key))score+=25;
+    const words=query.split(/\s+/).filter(w=>w.length>=1);
+    words.forEach(w=>{
+      const wl=w.toLowerCase();
+      if(summary.includes(wl))score+=5;
+      if(category.includes(wl))score+=4;
+      if(assignee.includes(wl))score+=2;
+      if(key.includes(wl))score+=6;
+    });
+    if(summary.includes(query))score+=10;
+    if(category.includes(query))score+=6;
+    if(score>0)results.push({...issue,score});
+  });
+  return results.sort((a,b)=>b.score-a.score).slice(0,8);
+}
+
+// 搜索飞书文档
+function searchFeishuDocs(q){
+  const results=[];
+  const query=q.toLowerCase();
+  if(!DOCS_DATA||!DOCS_DATA.categories)return results;
+  Object.entries(DOCS_DATA.categories).forEach(([cat,info])=>{
+    const docs=info.docs||[];
+    docs.forEach(doc=>{
+      let score=0;
+      const title=(doc.title||'').toLowerCase();
+      const summary=(doc.summary||'').toLowerCase();
+      const catLower=cat.toLowerCase();
+      const searchText=title+' '+summary+' '+catLower;
+
+      // 关键词匹配
+      const words=query.split(/\s+/).filter(w=>w.length>=1);
+      words.forEach(w=>{
+        const wl=w.toLowerCase();
+        // 标题匹配权重最高
+        if(title.includes(wl))score+=8;
+        // 分类匹配
+        else if(catLower.includes(wl))score+=5;
+        // 摘要匹配
+        else if(summary.includes(wl))score+=3;
+      });
+
+      // 完整查询匹配
+      if(searchText.includes(query))score+=12;
+
+      // 分类语义加分
+      const semanticMatches={
+        '接入':['接入','厂商','流程','规范','合作','对接','适配','集成'],
+        '需求':['需求','功能','特性','产品'],
+        '规范':['规范','标准','指南','模板'],
+        '模板':['模板','模版','格式'],
+        '说明书':['说明书','文档','规格'],
+      };
+      for(const [key,terms] of Object.entries(semanticMatches)){
+        if(catLower.includes(key)&&terms.some(t=>query.includes(t)))score+=5;
+      }
+
+      // 标题关键词加分
+      if(title.includes('接入')&&(query.includes('厂商')||query.includes('接入')||query.includes('合作')))score+=10;
+      if(title.includes('流程')&&(query.includes('怎么')||query.includes('如何')||query.includes('流程')))score+=8;
+      if(title.includes('规范')&&(query.includes('规范')||query.includes('标准')))score+=8;
+
+      if(score>0)results.push({key:doc.id,title:doc.title,summary:doc.summary,category:cat,score,source:'feishu',url:'https://mi.feishu.cn/'+doc.type+'/'+doc.id});
+    });
+  });
+  return results.sort((a,b)=>b.score-a.score).slice(0,8);
+}
+
+// 搜索代码仓库
+function searchCodeRepo(q){
+  const results=[];
+  const query=q.toLowerCase();
+  if(!CODE_DATA||!CODE_DATA.files)return results;
+
+  CODE_DATA.files.forEach(file=>{
+    let score=0;
+    const path=(file.path||'').toLowerCase();
+    const name=(file.name||'').toLowerCase();
+    const summary=(file.summary||'').toLowerCase();
+    const keywords=file.keywords||[];
+
+    // 关键词匹配
+    const words=query.split(/\s+/).filter(w=>w.length>=1);
+    words.forEach(w=>{
+      const wl=w.toLowerCase();
+      // 文件名匹配
+      if(name.includes(wl))score+=6;
+      // 路径匹配
+      if(path.includes(wl))score+=4;
+      // 摘要匹配
+      if(summary.includes(wl))score+=3;
+      // 关键词匹配
+      if(keywords.some(k=>k.includes(wl)||wl.includes(k)))score+=2;
+    });
+
+    // 完整查询匹配
+    if(summary.includes(query))score+=10;
+    if(path.includes(query))score+=8;
+
+    // 文件类型加分
+    if(file.type==='markdown')score+=2; // 文档权重更高
+
+    if(score>0){
+      // 构建 GitLab 链接
+      const gitlabUrl='https://git.n.xiaomi.com/yanqingqing/miot.camera.spec.bot/-/blob/main/'+file.path;
+      results.push({
+        key:file.path,
+        title:file.name,
+        summary:file.summary,
+        category:'代码仓库',
+        score,
+        source:'code',
+        url:gitlabUrl,
+        path:file.path,
+        type:file.type,
+        keywords:file.keywords,
+        features:file.features||[]
+      });
+    }
+  });
+
+  return results.sort((a,b)=>b.score-a.score).slice(0,5);
+}
+
+function markKbDone(idx){
+  if(!KB_DATA||!KB_DATA.pending)return;
+  KB_DATA.pending[idx].done=true;
+  // 保存到服务器（通过 POST 或直接更新 localStorage）
+  try{localStorage.setItem('kb_done_'+KB_DATA.pending[idx].key,'1');}catch(e){}
+  renderKbSync();
+}
+
+function renderActStats(){
+  const d=window._actData;
+  const el=document.getElementById('act-stats');
+  if(!el)return;
+  if(!d||!d.activities||!d.activities.length){
+    el.innerHTML='<div style="text-align:center;padding:16px;color:#999">本周暂无操作记录</div>';
+    return;
+  }
+  const acts=d.activities;
+  // 按类型统计
+  const byType={};
+  acts.forEach(a=>{byType[a.type]=(byType[a.type]||0)+1;});
+  // 按日期统计
+  const byDate={};
+  acts.forEach(a=>{
+    const dt=new Date(a.time).toLocaleDateString('zh-CN');
+    byDate[dt]=(byDate[dt]||0)+1;
+  });
+  let html='<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">';
+  html+='<div><div style="font-weight:600;margin-bottom:6px;color:#667eea">按操作类型</div>';
+  Object.keys(byType).sort((a,b)=>byType[b]-byType[a]).forEach(t=>{
+    const icon=TYPE_ICONS[t]||'📌';
+    const name=TYPE_NAMES[t]||t;
+    html+='<div style="display:flex;justify-content:space-between;padding:3px 0"><span>'+icon+' '+name+'</span><span style="font-weight:600">'+byType[t]+'次</span></div>';
+  });
+  html+='</div>';
+  html+='<div><div style="font-weight:600;margin-bottom:6px;color:#667eea">按日期</div>';
+  Object.keys(byDate).sort().forEach(dt=>{
+    html+='<div style="display:flex;justify-content:space-between;padding:3px 0"><span>'+dt+'</span><span style="font-weight:600">'+byDate[dt]+'次</span></div>';
+  });
+  html+='</div></div>';
+  el.innerHTML=html;
+}
+
+async function init(){
+  // 加载用户信息
+  try{
+    const me=await fetch('/api/me').then(r=>r.json());
+    window._user=me.user;
+    window._role=me.role;
+    const isAdmin=me.role==='admin';
+    document.getElementById('user-info').innerHTML=
+      '<div style="padding:8px;background:rgba(255,255,255,0.1);border-radius:6px;font-size:11px">'+
+        '<div style="margin-bottom:4px">👤 '+esc(me.user)+'</div>'+
+        '<div style="color:'+(isAdmin?'#4caf50':'#999')+'">'+(isAdmin?'管理员':'查看者')+'</div>'+
+      '</div>';
+    if(isAdmin)document.getElementById('admin-link').style.display='inline';
+    // 查看者隐藏管理功能
+    if(!isAdmin){
+      document.querySelectorAll('.admin-only').forEach(el=>el.style.display='none');
+    }
+  }catch(e){}
+
+  try{
+    const[c,a,m]=await Promise.all([
+      fetch('boards/category-data.json').then(r=>r.json()),
+      fetch('boards/all-issues-data.json').then(r=>r.json()),
+      fetch('boards/monthly-data.json').then(r=>r.json())
+    ]);
+    CAT=c; ALL=a; MON={issues:[...a.issues,...m.issues]};
+    document.getElementById('upd').textContent=c.lastUpdate;
+    document.getElementById('upd2').textContent=c.lastUpdate;
+    ALL.issues.forEach(i=>people.add(i.assignee));
+    m.issues.forEach(i=>people.add(i.assignee));
+    mkChips(); renderCat(); renderAll(); renderMon(); renderReport(); renderActStats();
+  }catch(e){
+    console.error('Jira 数据加载失败:',e);
+    document.getElementById('c-list').innerHTML=
+      '<div class="empty"><div class="ic">⚠️</div><p>Jira 数据加载失败</p><p style="font-size:12px;color:#bbb;margin-top:8px">'+e.message+'</p></div>';
+  }
+  // 加载知识库数据（不阻塞）
+  fetch('boards/kb-pending.json').then(r=>r.json()).then(d=>{KB_DATA=d;renderKbSync()}).catch(()=>{});
+}
+
+function mkChips(){
+  // 只为月度发版创建 chips
+  document.getElementById('m-chips').innerHTML=[...people].sort().map(p=>
+    '<span class="chip'+(sel.has(p)?' sel':'')+'" onclick="tog(this,\''+esc(p)+'\')">'+esc(p)+'</span>'
+  ).join('');
+}
+function tog(el,p){sel.has(p)?sel.delete(p):sel.add(p);mkChips();renderMon()}
+
+// ---- 产品遗留问题分类 ----
+function renderCat(){
+  if(!CAT)return;
+  const cats=CAT.categories.map(c=>({...c,issues:c.issues.filter(i=>FIXED_PEOPLE.has(i.assignee))})).filter(c=>c.issues.length>0);
+  const total=cats.reduce((s,c)=>s+c.issues.length,0);
+  const hi=cats.filter(c=>c.priority==='高').reduce((s,c)=>s+c.issues.length,0);
+  const mid=cats.filter(c=>c.priority==='中').reduce((s,c)=>s+c.issues.length,0);
+  const lo=cats.filter(c=>c.priority==='低').reduce((s,c)=>s+c.issues.length,0);
+  document.getElementById('c-stats').innerHTML=
+    '<div class="stat"><div class="n" style="color:#667eea">'+total+'</div><div class="l">总数</div></div>'+
+    '<div class="stat"><div class="n" style="color:#c62828">'+hi+'</div><div class="l">高优先级</div></div>'+
+    '<div class="stat"><div class="n" style="color:#e65100">'+mid+'</div><div class="l">中优先级</div></div>'+
+    '<div class="stat"><div class="n" style="color:#2e7d32">'+lo+'</div><div class="l">低优先级</div></div>'+
+    '<div class="stat"><div class="n" style="color:#764ba2">'+cats.length+'</div><div class="l">分类数</div></div>';
+  document.getElementById('c-list').innerHTML=cats.map(c=>{
+    let refs='';
+    if(c.references&&c.references.length){
+      refs='<div class="info orange"><div class="lb">📚 参考案例</div>'+
+        c.references.map(r=>'<div class="ref"><a href="'+JIRA+esc(r.key)+'" target="_blank">'+esc(r.key)+'</a> '+esc(r.summary)+'<div class="sol">'+esc(r.solution)+'</div></div>').join('')+
+        '</div>';
+    }
+    return '<div class="card">'+
+      '<div class="card-hd" onclick="this.nextElementSibling.classList.toggle(\'show\')">'+
+        '<div class="left"><span>'+esc(c.name)+'</span><span class="badge">'+c.issues.length+'</span><span class="pri pri-'+esc(c.priority)+'">'+esc(c.priority)+'</span></div>'+
+        '<span style="color:#999;font-size:11px">▼</span></div>'+
+      '<div class="card-bd">'+
+        '<div class="info"><div class="lb">📋 描述</div>'+esc(c.description)+'</div>'+
+        '<div class="info green"><div class="lb">💡 建议</div>'+esc(c.suggestion)+'</div>'+
+        refs+
+        '<table><thead><tr><th>Jira</th><th>标题</th><th>处理人</th><th>优先级</th><th>状态</th><th>操作</th></tr></thead><tbody>'+
+        c.issues.map(j=>'<tr>'+
+          '<td><a href="'+JIRA+esc(j.key)+'" target="_blank">'+esc(j.key)+'</a></td>'+
+          '<td style="max-width:300px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="'+esc(j.summary)+'">'+esc(j.summary)+'</td>'+
+          '<td><span class="at">'+esc(j.assignee)+'</span></td>'+
+          '<td><span class="p p-'+esc(j.priority)+'">'+esc(j.priority)+'</span></td>'+
+          '<td><span class="s s-'+esc(j.status.replace(/\s/g,''))+'">'+esc(j.status)+'</span></td>'+
+          '<td><button class="btn" onclick="showSug(\''+esc(j.key)+'\')">建议</button></td>'+
+        '</tr>').join('')+
+        '</tbody></table></div></div>';
+  }).join('');
+}
+
+// ---- 全部问题 ----
+function renderAll(){
+  if(!ALL)return;
+  const catV=document.getElementById('f-cat').value;
+  const priV=document.getElementById('f-pri').value;
+  const staV=document.getElementById('f-sta').value;
+  const q=document.getElementById('f-q').value.toLowerCase();
+  const data=ALL.issues.filter(i=>{
+    if(!FIXED_PEOPLE.has(i.assignee))return false;
+    if(catV!=='全部'&&i.category!==catV)return false;
+    if(priV!=='全部'&&i.priority!==priV)return false;
+    if(staV!=='全部'&&i.status!==staV)return false;
+    if(q&&!(i.key.toLowerCase().includes(q)||i.summary.toLowerCase().includes(q)))return false;
+    return true;
+  });
+  document.getElementById('s-tot').textContent=data.length;
+  document.getElementById('s-open').textContent=data.filter(i=>i.status==='OPEN').length;
+  document.getElementById('s-prog').textContent=data.filter(i=>i.status==='In Progress').length;
+  document.getElementById('s-ver').textContent=data.filter(i=>i.status==='Verify').length;
+  document.getElementById('s-crit').textContent=data.filter(i=>['Blocker','Critical'].includes(i.priority)).length;
+  document.getElementById('a-tbody').innerHTML=data.length?data.map(i=>'<tr>'+
+    '<td><a href="'+JIRA+esc(i.key)+'" target="_blank">'+esc(i.key)+'</a></td>'+
+    '<td style="max-width:320px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="'+esc(i.summary)+'">'+esc(i.summary)+'</td>'+
+    '<td><span class="at">'+esc(i.assignee)+'</span></td>'+
+    '<td><span class="p p-'+esc(i.priority)+'">'+esc(i.priority)+'</span></td>'+
+    '<td><span class="s s-'+esc(i.status.replace(/\s/g,''))+'">'+esc(i.status)+'</span></td>'+
+    '<td><span class="ct">'+esc(i.category)+'</span></td>'+
+    '<td><button class="btn" onclick="showSug(\''+esc(i.key)+'\')">建议</button></td>'+
+  '</tr>').join(''):'<tr><td colspan="7"><div class="empty"><div class="ic">📭</div><p>暂无匹配的问题</p></div></td></tr>';
+  const cats=[...new Set(ALL.issues.filter(i=>FIXED_PEOPLE.has(i.assignee)).map(i=>i.category))].sort();
+  const cs=document.getElementById('f-cat');const cv=cs.value;
+  cs.innerHTML='<option>全部</option>'+cats.map(c=>'<option>'+esc(c)+'</option>').join('');
+  if(cats.includes(cv))cs.value=cv;
+}
+
+// ---- 月度发版 ----
+function renderMon(){
+  if(!MON)return;
+  const re=/(\d+)月标插/;
+  const monV=document.getElementById('m-mon').value;
+  const catV=document.getElementById('m-cat').value;
+  const priV=document.getElementById('m-pri').value;
+  const staV=document.getElementById('m-sta').value;
+  const q=document.getElementById('m-q').value.toLowerCase();
+  let data=MON.issues.filter(i=>i.labels&&i.labels.some(l=>re.test(l)));
+  data=data.filter(i=>{
+    if(sel.size>0&&!sel.has(i.assignee))return false;
+    const ml=i.labels.find(l=>re.test(l));
+    const m=ml?ml.match(re)[1]+'月':'';
+    if(monV!=='全部'&&m!==monV)return false;
+    if(catV!=='全部'&&i.category!==catV)return false;
+    if(priV!=='全部'&&i.priority!==priV)return false;
+    if(staV!=='全部'&&i.status!==staV)return false;
+    if(q&&!(i.key.toLowerCase().includes(q)||i.summary.toLowerCase().includes(q)))return false;
+    return true;
+  });
+  const months=[...new Set(data.map(i=>{const m=i.labels.find(l=>re.test(l));return m?m.match(re)[1]+'月':''}).filter(Boolean))].sort((a,b)=>parseInt(b)-parseInt(a));
+  const ms=document.getElementById('m-mon');const mv=ms.value;
+  ms.innerHTML='<option>全部</option>'+months.map(m=>'<option>'+m+'</option>').join('');
+  if(months.includes(mv))ms.value=mv;
+  const cats=[...new Set(data.map(i=>i.category))].sort();
+  const cs=document.getElementById('m-cat');const cv=cs.value;
+  cs.innerHTML='<option>全部</option>'+cats.map(c=>'<option>'+esc(c)+'</option>').join('');
+  if(cats.includes(cv))cs.value=cv;
+  const grouped={};
+  data.forEach(i=>{const ml=i.labels.find(l=>re.test(l));if(ml){const m=ml.match(re)[1]+'月';(grouped[m]=grouped[m]||[]).push(i)}});
+  const sorted=Object.keys(grouped).sort((a,b)=>parseInt(b)-parseInt(a));
+  document.getElementById('m-list').innerHTML=sorted.length?sorted.map(m=>
+    '<div class="month-sec">'+
+      '<div class="month-hd"><span>📆 '+m+'标插</span><span>'+grouped[m].length+' 个问题</span></div>'+
+      '<div class="month-bd">'+
+        '<div class="month-stats">'+
+          '<div class="month-stat"><div class="n" style="color:#c62828">'+grouped[m].filter(i=>i.status==='OPEN').length+'</div><div class="l">OPEN</div></div>'+
+          '<div class="month-stat"><div class="n" style="color:#e65100">'+grouped[m].filter(i=>i.status==='In Progress').length+'</div><div class="l">进行中</div></div>'+
+          '<div class="month-stat"><div class="n" style="color:#2e7d32">'+grouped[m].filter(i=>i.status==='Verify').length+'</div><div class="l">验证</div></div>'+
+          '<div class="month-stat"><div class="n" style="color:#e65100">'+grouped[m].filter(i=>['Blocker','Critical'].includes(i.priority)).length+'</div><div class="l">Critical+</div></div>'+
+        '</div>'+
+        '<table><thead><tr><th>Jira</th><th>标题</th><th>处理人</th><th>优先级</th><th>状态</th><th>类型</th><th>操作</th></tr></thead><tbody>'+
+        grouped[m].map(i=>'<tr>'+
+          '<td><a href="'+JIRA+esc(i.key)+'" target="_blank">'+esc(i.key)+'</a></td>'+
+          '<td style="max-width:300px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="'+esc(i.summary)+'">'+esc(i.summary)+'</td>'+
+          '<td><span class="at">'+esc(i.assignee)+'</span></td>'+
+          '<td><span class="p p-'+esc(i.priority)+'">'+esc(i.priority)+'</span></td>'+
+          '<td><span class="s s-'+esc(i.status.replace(/\s/g,''))+'">'+esc(i.status)+'</span></td>'+
+          '<td><span class="ct">'+esc(i.category)+'</span></td>'+
+          '<td><button class="btn" onclick="showSug(\''+esc(i.key)+'\')">建议</button></td>'+
+        '</tr>').join('')+
+        '</tbody></table></div></div>'
+  ).join(''):'<div class="empty"><div class="ic">📭</div><p>暂无月度发版数据</p></div>';
+}
+
+// ---- 建议弹窗 ----
+function showSug(key){
+  const issue=ALL.issues.find(i=>i.key===key);
+  if(!issue)return;
+  const cat=issue.category||'';
+  document.getElementById('modal-t').textContent='💡 '+key+' 处理建议';
+  const related=ALL.issues.filter(i=>i.key!==key&&(i.category===cat||issue.summary.split(/[\s，。、【】]/).filter(k=>k.length>2).some(k=>i.summary.includes(k)))).slice(0,5);
+  const sug=SUGGEST[cat]||'1. 分析根因\n2. 查找类似方案\n3. 记录解决方案';
+  const comp=COMP[cat]||'调研竞品实现方案';
+
+  // 知识库检索
+  const kbResults=kbSearch(key+' '+issue.summary+' '+cat);
+
+  let h='<div class="sg"><h4>📚 相关 Jira</h4>';
+  h+=related.length?related.map(i=>'<div class="sg-item"><a href="'+JIRA+esc(i.key)+'" target="_blank" style="color:#667eea;font-weight:600;margin-right:8px">'+esc(i.key)+'</a>'+esc(i.summary)+'<div style="margin-top:4px;font-size:11px;color:#999">'+esc(i.assignee)+' | '+esc(i.priority)+' | '+esc(i.status)+'</div></div>').join(''):'<div style="text-align:center;padding:16px;color:#999;font-size:12px">未找到相关 Jira</div>';
+  h+='</div>';
+
+  // 知识库相关文档
+  if(kbResults.length){
+    h+='<div class="sg"><h4>📖 知识库相关文档</h4>';
+    kbResults.forEach(r=>{
+      h+='<div class="sg-item" style="border-left:3px solid #667eea">';
+      if(r.source==='feishu'){
+        h+='<div style="font-weight:600;margin-bottom:4px"><a href="'+esc(r.url)+'" target="_blank" style="color:#667eea">📄 '+esc(r.title)+'</a></div>';
+        h+='<div style="font-size:11px;color:#888;margin-bottom:4px">'+esc(r.category)+'</div>';
+        h+='<div style="font-size:11px;color:#555">'+esc(r.summary).substring(0,100)+'</div>';
+      }else{
+        h+='<div style="font-weight:600;margin-bottom:4px"><a href="'+JIRA+esc(r.key)+'" target="_blank" style="color:#667eea">'+esc(r.key)+'</a> '+esc(r.summary)+'</div>';
+        if(r.solution)h+='<div style="font-size:11px;color:#2e7d32;background:#e8f5e9;padding:3px 6px;border-radius:3px;display:inline-block">💡 '+esc(r.solution)+'</div>';
+        if(r.location&&r.location!=='-')h+='<div style="font-size:11px;color:#888;margin-top:4px">📍 解决位置: '+esc(r.location)+'</div>';
+        if(r.related&&r.related!=='-')h+='<div style="font-size:11px;color:#888;margin-top:2px">🔗 关联: '+esc(r.related)+'</div>';
+      }
+      h+='</div>';
+    });
+    h+='</div>';
+  }
+
+  h+='<div class="sg"><h4>💡 处理建议</h4><div class="sg-item"><div class="sg-sol">'+esc(sug).replace(/\n/g,'<br>')+'</div></div></div>';
+  h+='<div class="sg"><h4>🔍 竞品参考</h4><div class="sg-item"><div class="sg-sol">'+esc(comp)+'</div></div></div>';
+  document.getElementById('modal-bd').innerHTML=h;
+  document.getElementById('modal').classList.add('show');
+}
+
+// 知识库搜索
+let KB_DATA=null;
+let DOCS_DATA=null;
+let CODE_DATA=null; // 代码仓库索引
+let ALL_ISSUES=null; // 所有 Jira 问题
+let SOLUTIONS_RAW=''; // solutions.md 原始内容
+
+// Jira 项目分析
+function analyzeJiraProject(project){
+  const projects={
+    'MICAM':{name:'小米摄像机',commonIssues:'UI适配、功能bug、性能优化'},
+    'MIECOCM':{name:'米家摄像机插件',commonIssues:'插件兼容性、UI适配、功能需求'},
+    'MIECOMX':{name:'米家摄像机MX',commonIssues:'看家助手、事件检测、推送通知'},
+    'MIIO':{name:'米家IoT平台',commonIssues:'设备接入、协议适配、平台功能'},
+    'MOXIANG':{name:'摩象摄像机',commonIssues:'硬件适配、固件升级、功能开发'},
+    'MIOTITR':{name:'IoT迭代',commonIssues:'需求迭代、功能优化、bug修复'},
+    'QISHIMAI1':{name:'启视迈',commonIssues:'第三方设备接入、功能适配'},
+  };
+  return projects[project]||{name:'未知项目',commonIssues:'请查看Jira详情了解具体问题'};
+}
+
+// 分析问题，提取关键词和意图
+function analyzeQuestion(q){
+  const result={keywords:[],intent:'unknown',category:null,isQuestion:false};
+  if(/怎么|如何|怎样|怎么办|怎么处理|如何解决/.test(q)){result.intent='how';result.isQuestion=true;}
+  else if(/是什么|什么是|是什么意思|有哪些/.test(q)){result.intent='what';result.isQuestion=true;}
+  else if(/为什么|原因是|原因是什么/.test(q)){result.intent='why';result.isQuestion=true;}
+  else if(/修复|解决|处理|优化|改进/.test(q)){result.intent='fix';}
+  else{result.intent='search';}
+  const stopWords=['的','了','吗','呢','啊','吧','是','在','有','和','与','或','怎么','如何','什么','为什么','请','帮','我','一下','看看','查看','查询','搜索','查找','新','旧','怎么'];
+  const words=q.replace(/[,，。、！？\?\!]/g,' ').split(/\s+/).filter(w=>w.length>=1&&!stopWords.includes(w));
+  result.keywords=[...new Set(words)];
+
+  // 语义扩展：为关键词添加同义词和相关词
+  const synonyms={
+    '接入':['厂商','合作','对接','适配','集成','开发','接入流程','接入规范'],
+    '厂商':['接入','合作','第三方','生态链','外部'],
+    '流程':['规范','步骤','指南','教程','说明'],
+    '接入流程':['厂商接入','设备接入','产品接入'],
+    '配网':['联网','连接','添加设备','绑定设备'],
+    '推送':['通知','消息','告警','提醒'],
+    '回看':['录像','视频回放','历史视频','云存回放'],
+    '直播':['实时画面','预览','实时视频'],
+    '云台':['转动','ptz','旋转','巡航'],
+    '固件':['升级','ota','版本更新','固件更新'],
+    '语控':['语音控制','小爱','智能音箱','语音助手'],
+    '看家':['事件','侦测','移动侦测','人形侦测','宠物侦测'],
+    '存储':['sd卡','云存','本地存储','云存储'],
+    'ui':['界面','显示','适配','布局','样式'],
+    '翻译':['多语言','国际化','i18n','语言配置'],
+  };
+
+  // 扩展关键词
+  const expandedKeywords=[...result.keywords];
+  result.keywords.forEach(kw=>{
+    const lowerKw=kw.toLowerCase();
+    for(const [key,syns] of Object.entries(synonyms)){
+      if(lowerKw.includes(key)||key.includes(lowerKw)){
+        expandedKeywords.push(...syns);
+      }
+    }
+  });
+  result.keywords=[...new Set(expandedKeywords)];
+
+  const categoryMap={
+    '多语言':['多语言','翻译','i18n','国际化','语言配置'],
+    'iOS音频':['ios','音频','声音','对讲','监听','锁屏','avaudiosession'],
+    'UI适配':['ui','适配','显示','布局','深色','界面','样式'],
+    '存储回看':['存储','回看','下载','sd卡','云存','录像','视频回放'],
+    '直播视频':['直播','视频','画面','清晰度','卡顿','实时画面','预览'],
+    '云台PTZ':['云台','ptz','转动','旋转','巡航'],
+    '推送消息':['推送','消息','通知','告警','提醒'],
+    '看家助手':['看家','事件','围栏','警戒','移动侦测','人形侦测','宠物侦测'],
+    '配网绑定':['配网','绑定','连接','wifi','蓝牙','添加设备'],
+    '4G相关':['4g','流量','低功耗','移动网络','sim'],
+    'C700双目':['c700','双目','双摄','宠物','大模型'],
+    '门铃':['门铃','门口','访客'],
+    '接入流程':['接入','厂商','流程','规范','接入流程','厂商接入','设备接入'],
+    '固件升级':['固件','升级','ota','版本更新'],
+    '语控小爱':['语控','小爱','语音控制','智能音箱'],
+  };
+  const lowerQ=q.toLowerCase();
+  for(const [cat,kws] of Object.entries(categoryMap)){
+    if(kws.some(k=>lowerQ.includes(k))){result.category=cat;result.keywords.push(...kws.filter(k=>k.length>=2));result.keywords=[...new Set(result.keywords)];break;}
+  }
+  return result;
+}
+
+// 生成智能回答
+function generateSmartAnswer(q,analysis,sol,jira,docs,code){
+  let answer='';
+
+  // 分析问题意图并生成自然语言回答
+  const qLower=q.toLowerCase();
+
+  // 检测是否是 Jira 编号
+  const jiraKeyMatch=q.match(/([A-Z][A-Z0-9]+-\d+)/i);
+  const isJiraKey=!!jiraKeyMatch;
+  const jiraKey=isJiraKey?jiraKeyMatch[1].toUpperCase():'';
+
+  // 判断是否是技术问题（代码仓库可以回答）
+  const isTechnicalQuestion=/功能|实现|代码|逻辑|机制|spec|配置|硬编码|model|埋点|点位|expose|track|统计|接口|api|sdk|播放器|云台|看家|推送|存储|ai|算法|围栏|人脸识别|宠物检测|手势|通话|夜视|畸变|录制|回看|nas|sd卡/.test(qLower);
+
+  // 非技术问题
+  const isNonTechnicalQuestion=/接入流程|怎么接入|如何接入|厂商接入|对接流程|合作流程|申请流程|审批流程|找谁|联系谁|负责人|文档在哪|规范是什么|流程是什么/.test(qLower);
+
+  // Jira 编号搜索 - 显示相似问题和建议
+  if(isJiraKey){
+    // 查找该 Jira 是否在本地数据中
+    const localIssue=ALL?.issues?.find(i=>i.key===jiraKey);
+
+    // 通用回答模板
+    answer='<b>结论</b>：';
+
+    if(localIssue){
+      // 本地有该问题
+      answer+='找到该问题的详细信息。';
+      answer+='<br><br><b>📋 问题信息</b>';
+      answer+='<br>• <b>编号</b>：'+esc(localIssue.key);
+      answer+='<br>• <b>标题</b>：'+esc(localIssue.summary);
+      answer+='<br>• <b>状态</b>：'+esc(localIssue.status);
+      answer+='<br>• <b>负责人</b>：'+esc(localIssue.assignee);
+      answer+='<br>• <b>分类</b>：'+esc(localIssue.category||'未分类');
+    }else{
+      // 本地没有该问题 - 提供通用分析
+      answer+='该问题不在本地数据中，但可以提供以下分析和建议。';
+      answer+='<br><br><b>📋 问题分析</b>';
+      const project=jiraKey.split('-')[0];
+      const projectInfo=analyzeJiraProject(project);
+      answer+='<br>• <b>项目</b>：'+esc(projectInfo.name);
+      answer+='<br>• <b>常见问题类型</b>：'+esc(projectInfo.commonIssues);
+    }
+
+    // 显示相似问题（无论本地是否有）
+    if(jira.length){
+      const similar=localIssue?jira.filter(r=>r.key!==jiraKey).slice(0,3):jira.slice(0,3);
+      if(similar.length){
+        answer+='<br><br><b>🔗 相似问题</b>';
+        similar.forEach(r=>{
+          answer+='<br>• <a href="'+JIRA+esc(r.key)+'" target="_blank" style="color:#4f46e5">'+esc(r.key)+'</a> '+esc(r.summary).substring(0,40)+' ['+esc(r.status)+']';
+        });
+      }
+    }
+
+    // 技术问题给代码建议
+    if(isTechnicalQuestion&&code.length){
+      answer+='<br><br><b>💻 代码改进建议（高置信度）</b>';
+      code.slice(0,2).forEach(r=>{
+        answer+='<br>• 参考 <b>'+esc(r.title)+'</b>：'+esc(r.summary).substring(0,60);
+      });
+      answer+='<br><br><b>💡 说明</b>：代码仓库显示的是当前最新实现，可直接参考。';
+    }
+
+    // 如果有解决方案
+    if(sol.length){
+      answer+='<br><br><b>✅ 参考方案</b>';
+      answer+='<br>• '+esc(sol[0].summary);
+      if(sol[0].solution)answer+='<br>• 解决方案：'+esc(sol[0].solution).substring(0,80);
+    }
+
+    // 非技术问题给竞品建议
+    if(!isTechnicalQuestion){
+      answer+='<br><br><b>🔍 竞品参考建议</b>';
+      answer+='<br>• 调研萤石、海康、Ring等竞品的类似功能实现';
+      answer+='<br>• 参考行业最佳实践进行改进';
+      answer+='<br>• 收集用户反馈，优化产品体验';
+    }
+
+    // 快捷操作
+    answer+='<br><br><b>🔗 快捷操作</b>';
+    answer+='<br>• <a href="'+JIRA+esc(jiraKey)+'" target="_blank" style="color:#4f46e5">查看 Jira 详情</a>';
+    answer+='<br>• <a href="https://jira.n.xiaomi.com/issues/?jql=summary%20~%20%22'+encodeURIComponent(jiraKey)+'%22" target="_blank" style="color:#4f46e5">Jira 搜索相似问题</a>';
+    answer+='<br>• <a href="https://mi.feishu.cn/search?q='+encodeURIComponent(jiraKey)+'" target="_blank" style="color:#4f46e5">飞书文档搜索</a>';
+
+    // 提示如何添加自己的数据
+    if(!localIssue){
+      answer+='<br><br><b>💡 提示</b>：如需查看更多问题详情，可联系管理员添加更多 Jira 数据。';
+    }
+
+    return answer;
+  }
+
+  // 功能清单类问题 - 特殊处理
+  const isFeatureListQuestion=/有哪些功能|功能有哪些|支持哪些|功能列表|功能清单|有什么功能|功能是什么/.test(qLower);
+  const isAIFeatureQuestion=/ai功能|人工智能|智能功能|算法功能/.test(qLower);
+
+  if(isFeatureListQuestion||isAIFeatureQuestion){
+    // 从代码中提取功能列表
+    const features={};
+    code.forEach(r=>{
+      if(r.features&&r.features.length){
+        r.features.forEach(f=>{
+          if(!features[f]){
+            features[f]={name:f,files:[]};
+          }
+          features[f].files.push({title:r.title,path:r.path,url:r.url});
+        });
+      }
+    });
+
+    if(Object.keys(features).length>0){
+      answer='<b>结论</b>：摄像机目前已支持以下 AI 功能：';
+      answer+='<br><br><b>📋 AI 功能清单</b>';
+
+      // 按类别分组
+      const categories={
+        '🔍 侦测类':['人形侦测','移动侦测','宠物检测','宠物识别','异常声响检测','哭声检测','烟火检测'],
+        '👤 识别类':['人脸识别','陌生人检测','人物身份识别','跨摄像头追踪','每日故事'],
+        '🛡️ 保护类':['虚拟围栏','区域隐私保护','家人守护']
+      };
+
+      for(const [catName,catFeatures] of Object.entries(categories)){
+        const matchedFeatures=catFeatures.filter(f=>features[f]);
+        if(matchedFeatures.length>0){
+          answer+='<br><br><b>'+catName+'</b>';
+          matchedFeatures.forEach(f=>{
+            const feat=features[f];
+            answer+='<br>• <b>'+esc(f)+'</b>';
+            if(feat.files.length>0){
+              answer+=' - '+esc(feat.files[0].title).replace('.js','');
+            }
+          });
+        }
+      }
+
+      // 其他未分类的功能
+      const allCategorized=Object.values(categories).flat();
+      const otherFeatures=Object.keys(features).filter(f=>!allCategorized.includes(f));
+      if(otherFeatures.length>0){
+        answer+='<br><br><b>📦 其他功能</b>';
+        otherFeatures.forEach(f=>{
+          answer+='<br>• <b>'+esc(f)+'</b>';
+        });
+      }
+
+      answer+='<br><br><b>⚙️ 配置方式</b>';
+      answer+='<br>• 在 IoT 平台配置 AI 相关 spec';
+      answer+='<br>• 部分功能需要云端开通（如人脸识别）';
+      answer+='<br>• 部分功能有硬编码限制（需检查 model 列表）';
+
+      answer+='<br><br><b>💻 相关代码文件</b>';
+      const uniqueFiles=[...new Set(code.map(r=>r.title))].slice(0,5);
+      uniqueFiles.forEach(f=>{
+        const file=code.find(r=>r.title===f);
+        if(file){
+          answer+='<br>• <a href="'+esc(file.url)+'" target="_blank" style="color:#4f46e5">'+esc(f)+'</a>';
+        }
+      });
+
+      if(docs.length){
+        answer+='<br><br><b>📚 参考文档</b>';
+        answer+='<br>• <a href="'+esc(docs[0].url)+'" target="_blank" style="color:#4f46e5">'+esc(docs[0].title)+'</a>';
+      }
+
+      return answer;
+    }
+  }
+
+  // 技术问题 - 代码仓库参与回答（技术助手风格）
+  if(isTechnicalQuestion&&!isNonTechnicalQuestion){
+    if(code.length){
+      // 使用模块映射提供精准定位
+      const moduleMapping=CODE_DATA?.moduleMapping||{};
+      let matchedModule='';
+      for(const [keywords,modulePath] of Object.entries(moduleMapping)){
+        if(keywords.split('/').some(k=>qLower.includes(k.toLowerCase()))){
+          matchedModule=modulePath;
+          break;
+        }
+      }
+
+      answer='<b>📋 结论</b>：';
+      if(matchedModule){
+        answer+='问题定位到 <code>'+esc(matchedModule)+'</code>';
+      }else{
+        answer+='根据代码分析，找到相关实现';
+      }
+
+      // 关键代码位置
+      answer+='<br><br><b>🎯 关键代码位置</b>';
+      const primaryFile=code[0];
+      answer+='<br>• <b>主文件</b>：<a href="'+esc(primaryFile.url)+'" target="_blank" style="color:#4f46e5;font-weight:600">'+esc(primaryFile.path)+'</a>';
+      answer+='<br>• <b>功能</b>：'+esc(primaryFile.summary);
+
+      // 相关文件
+      if(code.length>1){
+        answer+='<br>• <b>相关文件</b>：';
+        code.slice(1,3).forEach(r=>{
+          answer+='<a href="'+esc(r.url)+'" target="_blank" style="color:#4f46e5;margin-left:4px">'+esc(r.title)+'</a>';
+        });
+      }
+
+      // 修复方向
+      answer+='<br><br><b>🔧 修复方向</b>';
+      if(qLower.includes('黑屏')||qLower.includes('卡顿')){
+        answer+='<br>1. 检查 P2P 连接状态（MISS 协议）';
+        answer+='<br>2. 查看 videoRender 是否正常初始化';
+        answer+='<br>3. 检查硬解码是否支持当前设备';
+      }else if(qLower.includes('埋点')||qLower.includes('统计')){
+        answer+='<br>1. 确认事件名和参数是否正确';
+        answer+='<br>2. 检查 TrackUtil.newOneTrack 调用';
+        answer+='<br>3. 在数据平台验证数据是否上报成功';
+      }else if(qLower.includes('设置')||qLower.includes('配置')){
+        answer+='<br>1. 检查 spec 配置是否正确（siid/piid）';
+        answer+='<br>2. 确认 IoT 平台配置项是否拉取成功';
+        answer+='<br>3. 查看是否有硬编码限制';
+      }else{
+        answer+='<br>1. 定位到上述关键文件';
+        answer+='<br>2. 搜索相关关键词定位问题代码';
+        answer+='<br>3. 检查日志输出确认执行流程';
+      }
+
+      // 文档引用
+      const docFiles=code.filter(r=>r.type==='markdown');
+      if(docFiles.length){
+        answer+='<br><br><b>📖 参考文档</b>';
+        docFiles.slice(0,2).forEach(r=>{
+          answer+='<br>• <a href="'+esc(r.url)+'" target="_blank" style="color:#4f46e5">'+esc(r.path)+'</a>';
+        });
+      }
+
+      // 知识库补充
+      if(sol.length){
+        answer+='<br><br><b>💡 历史方案</b>';
+        answer+='<br>• '+esc(sol[0].summary);
+        if(sol[0].solution)answer+='<br>• <b>解决方案</b>：'+esc(sol[0].solution).substring(0,80);
+      }
+    }else if(sol.length||docs.length){
+      answer='<b>📋 结论</b>：知识库中有相关记录。';
+      if(sol.length){
+        answer+='<br><br><b>💡 历史方案</b>';
+        answer+='<br>• '+esc(sol[0].summary);
+        if(sol[0].solution)answer+='<br>• <b>解决方案</b>：'+esc(sol[0].solution).substring(0,80);
+      }
+      if(docs.length){
+        answer+='<br><br><b>📖 参考文档</b>';
+        docs.slice(0,2).forEach(r=>{
+          answer+='<br>• <a href="'+esc(r.url)+'" target="_blank" style="color:#4f46e5">'+esc(r.title)+'</a>';
+        });
+      }
+    }
+    return answer;
+  }
+
+  // 非技术问题 - 代码仓库不参与
+  if(isNonTechnicalQuestion||(/接入|厂商|对接|合作/.test(qLower)&&!/功能|实现|代码|spec|配置/.test(qLower))){
+    answer='<b>结论</b>：找到了相关资料。';
+    answer+='<br><br><b>📋 建议操作</b>';
+    if(/接入|厂商/.test(qLower)){
+      answer+='<br>1. 确认设备类型（常电/低功耗/4G）';
+      answer+='<br>2. 准备设备 Spec 配置';
+      answer+='<br>3. 完成功能测试和验证';
+      answer+='<br>4. 提交审核上线';
+      answer+='<br><br><b>📚 相关文档</b>';
+      answer+='<br>• <a href="https://mi.feishu.cn/docx/F1bxdWs6ionF1exCNzRcIQ4enEd" target="_blank" style="color:#4f46e5">【外发版】小米IoT平台摄像机品类接入流程</a>';
+      answer+='<br>• <a href="https://mi.feishu.cn/docx/OjzjdS2ltoPSMdxtztzcsdXRnqg" target="_blank" style="color:#4f46e5">摄像机标插常见问题排查指南</a>';
+    }else{
+      answer+='<br>1. 查阅相关文档和规范';
+      answer+='<br>2. 联系负责人获取指引';
+    }
+    if(sol.length){
+      answer+='<br><br><b>✅ 已有方案</b>';
+      answer+='<br>• '+esc(sol[0].summary);
+      if(sol[0].solution)answer+='<br>• 解决方案：'+esc(sol[0].solution).substring(0,80);
+    }
+    answer+='<br><br><b>👥 如需帮助</b>：联系 <b>周睿卿</b> 或 <b>赵容慧</b>（摄像机接入产品）';
+    return answer;
+  }
+
+  // 问题/bug 相关
+  if(/问题|bug|报错|异常|失败|不能|无法/.test(qLower)){
+    if(sol.length){
+      answer='<b>结论</b>：找到已解决的类似问题，可参考解决方案。';
+      answer+='<br><br><b>✅ 最佳方案</b>';
+      answer+='<br>• <b>'+esc(sol[0].key)+'</b>：'+esc(sol[0].summary);
+      if(sol[0].solution)answer+='<br>• <b>解决方案</b>：'+esc(sol[0].solution);
+      if(sol[0].location)answer+='<br>• <b>操作位置</b>：'+esc(sol[0].location);
+    }else if(jira.length){
+      const open=jira.filter(r=>r.status==='OPEN').length;
+      const prog=jira.filter(r=>r.status==='In Progress').length;
+      answer='<b>结论</b>：找到 '+jira.length+' 个相关问题，其中 '+open+' 个待处理，'+prog+' 个处理中。';
+      answer+='<br><br><b>📋 相关问题</b>';
+      jira.slice(0,2).forEach(r=>{
+        answer+='<br>• <b>'+esc(r.key)+'</b> ['+esc(r.status)+'] '+esc(r.summary).substring(0,50);
+      });
+      answer+='<br><br><b>💡 建议</b>';
+      answer+='<br>参考已解决的问题方案，或联系负责人获取支持。';
+    }
+    return answer;
+  }
+
+  // 通用回答
+  const total=sol.length+jira.length+docs.length+code.length;
+  if(total>0){
+    answer='<b>结论</b>：基于知识库分析，找到 <b>'+total+'</b> 条相关信息。';
+    if(isTechnicalQuestion&&code.length)answer+='<br><br><b>💻 代码仓库</b>：'+code.length+' 条实时数据（高置信度）';
+    if(sol.length)answer+='<br><b>✅ 解决方案</b>：'+sol.length+' 条已验证方案';
+    if(jira.length)answer+='<br><b>📋 Jira 问题</b>：'+jira.length+' 条相关问题';
+    if(docs.length)answer+='<br><b>📚 参考文档</b>：'+docs.length+' 篇相关文档';
+  }
+
+  if(analysis.category)answer+='<br><br>🏷️ <b>问题分类：</b>'+analysis.category;
+  return answer||'正在分析问题，请稍候...';
+}
+
+// 生成分析回答（无结果时）
+function generateAnalysisAnswer(q,analysis){
+  const qLower=q.toLowerCase();
+  let answer='';
+
+  // 埋点相关
+  if(/埋点|点位|expose|track|统计/.test(qLower)){
+    answer='<b>结论</b>：知识库中暂未找到该埋点点位的直接信息。';
+    answer+='<br><br><b>📋 建议操作</b>';
+    answer+='<br>1. 查看代码仓库中的埋点实现（useTrack.js、TrackUtil 等）';
+    answer+='<br>2. 咨询数据产品获取埋点文档';
+    answer+='<br>3. 联系 <b>周睿卿</b> 或 <b>赵容慧</b> 获取技术支持';
+    answer+='<br><br><b>💡 提示</b>：代码仓库中的埋点信息是实时更新的，置信度更高。';
+    return answer;
+  }
+
+  // 接入相关
+  if(/接入|厂商|对接|合作/.test(qLower)){
+    answer='<b>结论</b>：知识库中暂未找到详细的接入文档。';
+    answer+='<br><br><b>📋 建议操作</b>';
+    answer+='<br>1. 联系 <b>周睿卿</b> 或 <b>赵容慧</b> 获取接入指引';
+    answer+='<br>2. 参考代码仓库中的接入流程实现';
+    answer+='<br>3. 查看飞书文档「小米IoT平台摄像机品类接入流程」';
+    answer+='<br><br><b>👥 负责人</b>';
+    answer+='<br>• 周睿卿：摄像机接入产品';
+    answer+='<br>• 赵容慧：摄像机接入产品';
+    return answer;
+  }
+
+  // 通用回答
+  if(analysis.intent==='how'||analysis.intent==='fix'){
+    answer='这是一个<b>'+(analysis.category||'技术问题')+'</b>相关的咨询。';
+    answer+='<br><br><b>📋 建议操作</b>';
+    answer+='<br>1. 查看代码仓库了解当前实现状态';
+    answer+='<br>2. 检索知识库中的历史解决方案';
+    answer+='<br>3. 参考相关文档和规范';
+    answer+='<br><br><b>👥 如需帮助</b>：联系 <b>周睿卿</b> 或 <b>赵容慧</b>（摄像机接入产品）';
+  }else if(analysis.intent==='what'){
+    answer='这是一个关于<b>'+(analysis.category||'功能特性')+'</b>的查询。';
+    answer+='<br><br><b>📋 建议</b>';
+    answer+='<br>1. 查阅相关的产品文档和技术规格';
+    answer+='<br>2. 查看代码仓库中的实现';
+    answer+='<br>3. 联系产品负责人获取详细信息';
+  }else{
+    answer='根据问题关键词「'+esc(q)+'」分析，'+(analysis.category?'这属于<b>'+analysis.category+'</b>类型的问题。':'请尝试更具体的描述或关键词。');
+    answer+='<br><br><b>💡 提示</b>：如果知识库没有找到答案，可以：';
+    answer+='<br>1. 查看代码仓库（实时更新，置信度更高）';
+    answer+='<br>2. 联系负责人：<b>周睿卿</b>、<b>赵容慧</b>（摄像机接入产品）';
+  }
+  return answer;
+}
+
+// 生成建议步骤
+function generateSuggestionSteps(q,analysis,isJiraKey){
+  if(isJiraKey)return '1. <b>查看 Jira 详情</b>：点击下方链接查看问题描述和评论<br>2. <b>分析问题分类</b>：根据标题和描述判断问题类型<br>3. <b>检索历史方案</b>：在 Jira 中搜索类似问题的解决方案<br>4. <b>参考竞品实现</b>：查看竞品（萤石、海康、Ring）的类似功能<br>5. <b>记录解决方案</b>：处理完成后沉淀到知识库';
+  if(analysis.intent==='how'||analysis.intent==='fix')return '1. <b>明确问题现象</b>：详细描述问题出现的场景和条件<br>2. <b>查看日志</b>：分析相关日志定位问题原因<br>3. <b>检索知识库</b>：搜索类似问题的解决方案<br>4. <b>参考技术文档</b>：查看相关的技术规格和设计文档<br>5. <b>验证方案</b>：在测试环境验证解决方案的有效性';
+  return '1. <b>细化搜索词</b>：使用更具体的关键词进行搜索<br>2. <b>查看分类</b>：浏览知识库的各个分类<br>3. <b>搜索 Jira</b>：在 Jira 中直接搜索相关问题<br>4. <b>参考文档</b>：查看飞书文档中的相关资料';
+}
+
+// 加载知识库文档索引
+fetch('knowledge-base/docs-index.json').then(r=>r.json()).then(d=>{DOCS_DATA=d}).catch(()=>{});
+// 加载 solutions.md 原始内容用于深度分析
+fetch('knowledge-base/solutions.md').then(r=>r.text()).then(d=>{SOLUTIONS_RAW=d}).catch(()=>{});
+// 加载代码仓库索引
+fetch('knowledge-base/code-index.json').then(r=>r.json()).then(d=>{CODE_DATA=d}).catch(()=>{});
+// 加载 Jira 问题数据
+fetch('boards/all-issues-data.json').then(r=>r.json()).then(d=>{ALL_ISSUES=d}).catch(()=>{});
+
+function kbSearch(query){
+  const results=[];
+  const q=query.toLowerCase();
+
+  // 搜索 solutions.md 条目
+  if(KB_DATA&&KB_DATA.kb_index&&KB_DATA.kb_index.entries){
+    KB_DATA.kb_index.entries.forEach(e=>{
+      let score=0;
+      if(q.includes(e.key.toLowerCase()))score+=10;
+      if(e.summary&&q.includes(e.summary.toLowerCase().substring(0,10)))score+=5;
+      if(e.category&&q.includes(e.category.toLowerCase()))score+=3;
+      if(e.solution&&q.split(' ').some(w=>w.length>=2&&e.solution.toLowerCase().includes(w)))score+=2;
+      if(score>0)results.push({...e,score,source:'solutions'});
+    });
+  }
+
+  // 搜索飞书文档索引
+  if(DOCS_DATA&&DOCS_DATA.categories){
+    Object.entries(DOCS_DATA.categories).forEach(([cat,info])=>{
+      const docs=info.docs||[];
+      docs.forEach(doc=>{
+        let score=0;
+        const searchText=(doc.title+' '+doc.summary+' '+cat).toLowerCase();
+        if(q.split(' ').some(w=>w.length>=2&&searchText.includes(w)))score+=3;
+        if(cat.includes('需求')&&(q.includes('需求')||q.includes('prd')))score+=2;
+        if(cat.includes('规范')&&(q.includes('规范')||q.includes('标准')))score+=2;
+        if(cat.includes('算法')&&(q.includes('算法')||q.includes('事件')))score+=2;
+        if(cat.includes('项目')&&(q.includes('周报')||q.includes('进展')))score+=2;
+        if(cat.includes('大模型')&&(q.includes('大模型')||q.includes('ai')))score+=2;
+        if(cat.includes('C700')&&(q.includes('c700')||q.includes('双目')))score+=2;
+        if(score>0)results.push({key:doc.id,title:doc.title,summary:doc.summary,category:cat,score,source:'feishu',url:'https://mi.feishu.cn/'+doc.type+'/'+doc.id});
+      });
+    });
+  }
+
+  return results.sort((a,b)=>b.score-a.score).slice(0,5);
+}
+function closeModal(){document.getElementById('modal').classList.remove('show')}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+
+init();
+</script>
+</body>
+</html>
